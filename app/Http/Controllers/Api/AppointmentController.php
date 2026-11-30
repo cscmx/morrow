@@ -24,7 +24,10 @@ class AppointmentController extends Controller
         ]);
         $calendar = Calendar::find($validatedData['calendar_id']);
         Gate::authorize('create', [Appointment::class, $calendar]);
+        unset($validatedData['calendar_id']);
 
-        return response()->json([]);
+        $appointment = $calendar->appointments()->create($validatedData);
+        $appointment->refresh();
+        return response()->json(['appointment' => $appointment], 201);
     }
 }
