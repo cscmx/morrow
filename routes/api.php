@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\MemberController;
+use App\Http\Controllers\Api\AppointmentController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();

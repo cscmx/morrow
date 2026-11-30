@@ -15,3 +15,19 @@ it('returns 401 when adding an appointment without a token', function()
         'end_date_time' => '2026-12-01 12:00'
     ])->assertStatus(401);
 });
+
+it('returns 403 when an intruder creates an appointment in a non-invited calendar', function()
+{
+    $user = User::factory()->create();
+    $intruder = User::factory()->create();
+    $calendar = Calendar::factory()->for($user)->create();
+
+    Passport::actingAs($intruder);
+
+    $this->postJson('/api/appointments', [
+        'calendar_id' => $calendar->id,
+        'title' => 'Dentist',
+        'start_date_time' => '2026-12-01 10:00:00',
+        'end_date_time' => '2026-12-01 11:00:00',
+    ])->assertStatus(403);
+});
