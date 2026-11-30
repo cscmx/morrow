@@ -34,9 +34,9 @@ it('returns 403 when an intruder creates an appointment in a non-invited calenda
 
 it('returns 201 when the owner creates an appointment', function () 
 {
-    $user = User::factory()->create();
-    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
-    Passport::actingAs($user);
+    $owner = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $owner->id]);
+    Passport::actingAs($owner);
 
     $this->postJson('/api/appointments', [
         'calendar_id' => $calendar->id,
@@ -64,4 +64,18 @@ it('returns 422 when creating an appointment without data', function () {
     $this->postJson('/api/appointments', [])
         ->assertStatus(422)
         ->assertJsonValidationErrors(['calendar_id', 'title', 'start_date_time']);
+});
+
+it('returns 422 when the end is before the start', function () {
+    $owner = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $owner->id]);
+    Passport::actingAs($owner);
+
+    $this->postJson('/api/appointments', [
+        'calendar_id' => $calendar->id,
+        'title' => 'Doctor',
+        'start_date_time' => '2026-12-01 10:00:00',
+        'end_date_time' => '2026-12-01 09:00:00',
+    ])->assertStatus(422)
+        ->assertJsonValidationErrors(['end_date_time']);
 });
