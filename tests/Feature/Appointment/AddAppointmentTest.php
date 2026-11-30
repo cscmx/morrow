@@ -18,10 +18,9 @@ it('returns 401 when adding an appointment without a token', function()
 
 it('returns 403 when an intruder creates an appointment in a non-invited calendar', function()
 {
-    $user = User::factory()->create();
+    $owner = User::factory()->create();
     $intruder = User::factory()->create();
-    $calendar = Calendar::factory()->for($user)->create();
-
+    $calendar = Calendar::factory()->for($owner)->create();
     Passport::actingAs($intruder);
 
     $this->postJson('/api/appointments', [
@@ -30,4 +29,30 @@ it('returns 403 when an intruder creates an appointment in a non-invited calenda
         'start_date_time' => '2026-12-01 10:00:00',
         'end_date_time' => '2026-12-01 11:00:00',
     ])->assertStatus(403);
+    $this->assertDatabaseMissing('appointments', ['title' => 'School meeting']);
+});
+
+it('returns 201 when the owner creates an appointment', function () 
+{
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
+    Passport::actingAs($user);
+
+    $this->postJson('/api/appointments', [
+        'calendar_id' => $calendar->id,
+        'title' => 'Doctor',
+        'description' => 'Annual check-up',
+        'start_date_time' => '2026-12-01 10:00:00',
+        'end_date_time' => '2026-12-01 11:00:00',
+        'is_highlighted' => true,
+        'status' => 'completed',
+    ])->assertStatus(201);
+
+    $this->assertDatabaseHas('appointments', [
+        'calendar_id' => $calendar->id,
+        'title' => 'Doctor',
+        'start_date_time' => '2026-12-01 10:00:00',
+        'is_highlighted' => true,
+        'status' => 'completed',
+    ]);
 });
