@@ -32,4 +32,9 @@ class Calendar extends Model
         return $this->hasMany(Member::class);
     }
 
+    public function appointments()
+    {
+        return $this->hasMany(Appointment::class);
+    }
+
 }
