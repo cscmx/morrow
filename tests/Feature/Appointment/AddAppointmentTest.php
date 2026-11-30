@@ -56,3 +56,12 @@ it('returns 201 when the owner creates an appointment', function ()
         'status' => 'completed',
     ]);
 });
+
+it('returns 422 when creating an appointment without data', function () {
+    $owner = User::factory()->create();
+    Passport::actingAs($owner);
+
+    $this->postJson('/api/appointments', [])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['calendar_id', 'title', 'start_date_time']);
+});
