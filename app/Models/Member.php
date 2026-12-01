@@ -17,4 +17,9 @@ class Member extends Model
         return $this->belongsTo(Calendar::class);
     }
 
+    public function appointments()
+    {
+        return $this->belongsToMany(Appointment::class);
+    }
+
 }

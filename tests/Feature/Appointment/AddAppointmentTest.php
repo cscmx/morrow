@@ -152,3 +152,21 @@ it('sets default time of 30min for appointments without end_date_time', function
         'end_date_time' => '2026-12-01 10:30:00',
     ]);
 });
+
+it('sets the default end when the end is null', function () {
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
+    Passport::actingAs($user);
+
+    $this->postJson('/api/appointments', [
+        'calendar_id' => $calendar->id,
+        'title' => 'Call with Ana',
+        'start_date_time' => '2026-12-01 10:00:00',
+        'end_date_time' => null,
+    ])->assertStatus(201);
+
+    $this->assertDatabaseHas('appointments', [
+        'title' => 'Call with Ana',
+        'end_date_time' => '2026-12-01 10:30:00',
+    ]);
+});

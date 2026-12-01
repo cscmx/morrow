@@ -25,4 +25,10 @@ class Appointment extends Model
     {
         return $this->belongsTo(Calendar::class);
     }
+
+    public function members()
+    {
+        return $this->belongsToMany(Member::class);
+    }
+
 }
