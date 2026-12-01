@@ -95,3 +95,25 @@ it('uses the default value of highlight when is not chosen by user', function ()
         'is_highlighted' => false,
     ]);
 });
+
+it('assigns a member to a calendar', function()
+{
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
+    $member1 = Member::factory()->create(['calendar_id' => $calendar->id]);
+    $member2 = Member::factory()->create(['calendar_id' => $calendar->id]);
+    Passport::actingAs($user);
+
+    $this->postJson('/api/appointments', [
+        'calendar_id' => $calendar->id,
+        'title' => 'School meeting',
+        'start_date_time' => '2026-12-01 10:00:00',
+        'end_date_time' => '2026-12-01 11:00:00',
+        'member_ids' => [$member1->id, $member2->id],
+    ])->assertStatus(201)
+    ->assertJsonCount(2, 'appointment.members');
+
+    $this->assertDatabaseHas('appointment_member', ['member_id' => $member1->id]);
+    $this->assertDatabaseHas('appointment_member', ['member_id' => $member2->id]);
+
+});
