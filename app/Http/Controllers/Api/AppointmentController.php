@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Appointment;
 use App\Models\Calendar;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 
 class AppointmentController extends Controller
@@ -23,7 +24,7 @@ class AppointmentController extends Controller
             'end_date_time' => ['nullable', 'date', 'after:start_date_time'],
             'is_highlighted' => ['sometimes', 'boolean'],
             'member_ids' => ['sometimes', 'array'],
-            'member_ids.*' => ['integer', 'exists:members,id'],
+            'member_ids.*' => ['integer', Rule::exists('members', 'id')->where('calendar_id', $request->input('calendar_id'))],
         ]);
         $calendar = Calendar::find($validatedData['calendar_id']);
         $memberIds = $validatedData['member_ids'] ?? [];
