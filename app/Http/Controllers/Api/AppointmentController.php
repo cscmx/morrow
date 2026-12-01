@@ -22,7 +22,6 @@ class AppointmentController extends Controller
             'start_date_time' => ['required', 'date'],
             'end_date_time' => ['nullable', 'date', 'after:start_date_time'],
             'is_highlighted' => ['sometimes', 'boolean'],
-            'status' => ['sometimes', 'in:scheduled,completed,cancelled'],
         ]);
         $calendar = Calendar::find($validatedData['calendar_id']);
 

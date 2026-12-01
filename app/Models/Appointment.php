@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 
-#[Fillable(['title', 'description', 'start_date_time', 'end_date_time', 'is_highlighted', 'status'])]
+#[Fillable(['title', 'description', 'start_date_time', 'end_date_time', 'is_highlighted'])]
 class Appointment extends Model
 {
     /** @use HasFactory<\Database\Factories\AppointmentFactory> */

@@ -19,7 +19,6 @@ return new class extends Migration
             $table->dateTime('start_date_time');
             $table->dateTime('end_date_time');
             $table->boolean('is_highlighted')->default(false);
-            $table->string('status')->default('scheduled');
             $table->timestamps();
         });
     }

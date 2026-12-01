@@ -44,16 +44,14 @@ it('returns 201 when the owner creates an appointment', function ()
         'description' => 'Annual check-up',
         'start_date_time' => '2026-12-01 10:00:00',
         'end_date_time' => '2026-12-01 11:00:00',
-        'is_highlighted' => true,
-        'status' => 'completed',
+        'is_highlighted' => true
     ])->assertStatus(201);
 
     $this->assertDatabaseHas('appointments', [
         'calendar_id' => $calendar->id,
         'title' => 'Doctor',
         'start_date_time' => '2026-12-01 10:00:00',
-        'is_highlighted' => true,
-        'status' => 'completed',
+        'is_highlighted' => true
     ]);
 });
 
@@ -78,4 +76,22 @@ it('returns 422 when the end is before the start', function () {
         'end_date_time' => '2026-12-01 09:00:00',
     ])->assertStatus(422)
         ->assertJsonValidationErrors(['end_date_time']);
+});
+
+it('uses the default value of highlight when is not chosen by user', function () {
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
+    Passport::actingAs($user);
+
+    $this->postJson('/api/appointments', [
+        'calendar_id' => $calendar->id,
+        'title' => 'Dentist',
+        'start_date_time' => '2026-12-01 10:00:00',
+        'end_date_time' => '2026-12-01 11:00:00',
+    ])->assertStatus(201);
+
+    $this->assertDatabaseHas('appointments', [
+        'title' => 'Dentist',
+        'is_highlighted' => false,
+    ]);
 });

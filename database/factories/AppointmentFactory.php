@@ -27,7 +27,6 @@ class AppointmentFactory extends Factory
             'start_date_time' => $start,
             'end_date_time' => (clone $start)->modify('+1 hour'),
             'is_highlighted' => false,
-            'status' => 'scheduled',
         ];
     }
 }
