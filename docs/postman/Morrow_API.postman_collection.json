@@ -2,12 +2,376 @@
   "info": {
     "_postman_id": "4ff1a4af-1a4a-4fe5-b7b6-fd8f65596ac6",
     "name": "Morrow API",
-    "description": "# Morrow API\n\nREST API for a shared personal calendar. Users can create calendars, invite other users to share them, and manage members and appointments.\n\n## Base URL\n\nAll requests use `{{base_url}}` (set in the `Morrow local` environment).\n\n## Authentication\n\nAuthentication uses Laravel Passport. Both endpoints return a JSON object with `user` and `token`. Register or log in to get an access token, then send it in every protected request:\n\n`` Authorization: Bearer `YOUR_TOKEN` ``\n\n## Conventions\n\n- Send `Accept: application/json` and `Content-Type: application/json` in every request.\n    \n- Common status codes: `200` OK, `201` Created, `401` Unauthenticated, `403` Forbidden, `404` Not found, `409` Conflict, `422` Validation error.\n    \n\n## Status\n\nDocumented so far: `POST /api/register`, `POST /api/login`, `GET /api/users`.",
+    "description": "# Morrow API\n\nREST API for a shared personal calendar. Users can create calendars, invite other users to share them, and manage members and appointments.\n\n## Base URL\n\nAll requests use `{{base_url}}` (set in the `Morrow local` environment).\n\n## Authentication\n\nAuthentication uses Laravel Passport. Both endpoints return a JSON object with `user` and `token`. Register or log in to get an access token, then send it in every protected request:\n\n`` Authorization: Bearer `YOUR_TOKEN` ``\n\n## Conventions\n\n- Send `Accept: application/json` and `Content-Type: application/json` in every request.\n    \n- Common status codes: `200` OK, `201` Created, `401` Unauthenticated, `403` Forbidden, `404` Not found, `409` Conflict, `422` Validation error.\n    \n\n## Status\n\nDocumented so far:\n\n`POST /api/register`, `POST /api/login`,\n\n`GET /api/users,`",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60061936",
     "_collection_link": "https://go.postman.co/collection/60061936-4ff1a4af-1a4a-4fe5-b7b6-fd8f65596ac6?source=collection_link"
   },
   "item": [
+    {
+      "name": "Create appointment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"calendar_id\": 1,\n    \"title\": \"Dentist\",\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01 10:00:00\",\n    \"end_date_time\": \"2026-12-01 11:00:00\",\n    \"is_highlighted\": true,\n    \"member_ids\": [1]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/appointments",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments"
+          ]
+        },
+        "description": "Creates a new appointment in a calendar. Anyone with access to the calendar can create appointments.\n\n**Authentication**\n\nRequires a Bearer token (`Authorization: Bearer YOUR_TOKEN`).\n\n**Body (JSON)**\n\n| Field | Type | Required | Rules |\n| --- | --- | --- | --- |\n| calendar_id | integer | yes | must be an existing calendar |\n| title | string | yes | max 255 characters |\n| description | string | no |  |\n| start_date_time | datetime | yes | for example `2026-12-01 10:00:00` |\n| end_date_time | datetime | yes | must be after `start_date_time` |\n| is_highlighted | boolean | no | default `false` |\n| status | string | no | `scheduled` (default), `completed` or `cancelled` |\n| member_ids | array of integers | no | members of the same calendar |\n\n**Responses**\n\n\\-`201`: appointment created. Returns `appointment` with its `members`. Dates are returned in ISO 8601 (UTC).  \n\\-`401`: missing or invalid token.  \n\\-`403`: the user has no access to the calendar.  \n\\-`422`: validation error."
+      },
+      "response": [
+        {
+          "name": "201 created",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"calendar_id\": 1,\n    \"title\": \"Dentist\",\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01 10:00:00\",\n    \"end_date_time\": \"2026-12-01 11:00:00\",\n    \"is_highlighted\": true,\n    \"member_ids\": [1]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/appointments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ]
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 01 Dec 2026 22:57:29 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"appointment\": {\n    \"title\": \"Dentist\",\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01T10:00:00.000000Z\",\n    \"end_date_time\": \"2026-12-01T11:00:00.000000Z\",\n    \"is_highlighted\": true,\n    \"calendar_id\": 1,\n    \"updated_at\": \"2026-12-01T22:57:29.000000Z\",\n    \"created_at\": \"2026-12-01T22:57:29.000000Z\",\n    \"id\": 1,\n    \"members\": [\n      {\n        \"id\": 1,\n        \"calendar_id\": 1,\n        \"name\": \"Lidia\",\n        \"date_of_birth\": \"1990-05-12\",\n        \"category\": \"person\",\n        \"color\": \"#a5b4fc\",\n        \"created_at\": \"2026-12-01T22:51:58.000000Z\",\n        \"updated_at\": \"2026-12-01T22:51:58.000000Z\",\n        \"pivot\": {\n          \"appointment_id\": 1,\n          \"member_id\": 1\n        }\n      }\n    ]\n  }\n}"
+        },
+        {
+          "name": "403 not allowed",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"calendar_id\": 1,\n    \"title\": \"Dentist\",\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01 10:00:00\",\n    \"end_date_time\": \"2026-12-01 11:00:00\",\n    \"is_highlighted\": true,\n    \"member_ids\": [1]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/appointments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ]
+            }
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 01 Dec 2026 22:58:09 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+        },
+        {
+          "name": "422 required fields",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"calendar_id\": 1,\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01 10:00:00\",\n    \"end_date_time\": \"2026-12-01 11:00:00\",\n    \"is_highlighted\": true,\n    \"member_ids\": [1]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/appointments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ]
+            }
+          },
+          "status": "Unprocessable Content",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 01 Dec 2026 22:59:05 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"The title field is required.\",\n  \"errors\": {\n    \"title\": [\n      \"The title field is required.\"\n    ]\n  }\n}"
+        },
+        {
+          "name": "422 end before start",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"calendar_id\": 1,\n    \"title\": \"Dentist\",\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01 10:00:00\",\n    \"end_date_time\": \"2026-12-01 09:00:00\",\n    \"is_highlighted\": true,\n    \"member_ids\": [1]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/appointments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ]
+            }
+          },
+          "status": "Unprocessable Content",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 01 Dec 2026 23:00:17 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"The end date time field must be a date after start date time.\",\n  \"errors\": {\n    \"end_date_time\": [\n      \"The end date time field must be a date after start date time.\"\n    ]\n  }\n}"
+        },
+        {
+          "name": "401 unauthenticated",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"calendar_id\": 1,\n    \"title\": \"Dentist\",\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01 10:00:00\",\n    \"end_date_time\": \"2026-12-01 09:00:00\",\n    \"is_highlighted\": true,\n    \"member_ids\": [1]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/appointments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 01 Dec 2026 23:00:57 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+        }
+      ]
+    },
     {
       "name": "Delete member",
       "request": {
