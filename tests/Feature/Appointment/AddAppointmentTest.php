@@ -25,7 +25,7 @@ it('returns 403 when an intruder creates an appointment in a non-invited calenda
 
     $this->postJson('/api/appointments', [
         'calendar_id' => $calendar->id,
-        'title' => 'Dentist',
+        'title' => 'School meeting',
         'start_date_time' => '2026-12-01 10:00:00',
         'end_date_time' => '2026-12-01 11:00:00',
     ])->assertStatus(403);
@@ -133,4 +133,22 @@ it('returns 422 when a member belongs to another calendar', function () {
         'member_ids' => [$foreignMember->id],
     ])->assertStatus(422)
         ->assertJsonValidationErrors(['member_ids.0']);
+});
+
+it('sets default time of 30min for appointments without end_date_time', function()
+{
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
+    Passport::actingAs($user);
+
+    $this->postJson('/api/appointments', [
+        'calendar_id' => $calendar->id,
+        'title' => 'Videocall with Julio and Lidia',
+        'start_date_time' => '2026-12-01 10:00:00',
+    ])->assertStatus(201);
+
+    $this->assertDatabaseHas('appointments', [
+        'title' => 'Videocall with Julio and Lidia',
+        'end_date_time' => '2026-12-01 10:30:00',
+    ]);
 });
