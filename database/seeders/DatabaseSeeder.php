@@ -26,5 +26,10 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             AdminSeeder::class,
         ]);
+
+        if (app()->environment('local')) 
+        {
+            $this->call(DevSeeder::class);
+        }
     }
 }
