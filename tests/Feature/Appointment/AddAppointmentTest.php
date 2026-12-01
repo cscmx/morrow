@@ -117,3 +117,20 @@ it('assigns a member to a calendar', function()
     $this->assertDatabaseHas('appointment_member', ['member_id' => $member2->id]);
 
 });
+
+it('returns 422 when a member belongs to another calendar', function () {
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
+    $foreignMember = Member::factory()->create();
+
+    Passport::actingAs($user);
+
+    $this->postJson('/api/appointments', [
+        'calendar_id' => $calendar->id,
+        'title' => 'Doctor',
+        'start_date_time' => '2026-12-01 10:00:00',
+        'end_date_time' => '2026-12-01 11:00:00',
+        'member_ids' => [$foreignMember->id],
+    ])->assertStatus(422)
+        ->assertJsonValidationErrors(['member_ids.0']);
+});

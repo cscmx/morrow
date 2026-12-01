@@ -22,8 +22,11 @@ class AppointmentController extends Controller
             'start_date_time' => ['required', 'date'],
             'end_date_time' => ['nullable', 'date', 'after:start_date_time'],
             'is_highlighted' => ['sometimes', 'boolean'],
+            'member_ids' => ['sometimes', 'array'],
+            'member_ids.*' => ['integer', 'exists:members,id'],
         ]);
         $calendar = Calendar::find($validatedData['calendar_id']);
+        $memberIds = $validatedData['member_ids'] ?? [];
 
         if (empty($validatedData['end_date_time'])) 
             {
@@ -32,10 +35,12 @@ class AppointmentController extends Controller
             }
 
         Gate::authorize('create', [Appointment::class, $calendar]);
-        unset($validatedData['calendar_id']);
+        
+        unset($validatedData['calendar_id'], $validatedData['member_ids']);
 
         $appointment = $calendar->appointments()->create($validatedData);
-        $appointment->refresh();
+        $appointment->members()->sync($memberIds);
+        $appointment->load('members');
         return response()->json(['appointment' => $appointment], 201);
     }
 }
