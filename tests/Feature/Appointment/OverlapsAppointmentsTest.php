@@ -61,7 +61,7 @@ it('returns 422 when the data is missing', function ()
         ->assertStatus(422)->assertJsonValidationErrors(['calendar_id', 'start_date_time']);
 });
 
-it('returns the appointment that is less than one hour apart from the new appointment proposed', function () {
+it('returns the appointments that are less than one hour apart from the new appointment proposed', function () {
     $user = User::factory()->create();
     $calendar = Calendar::factory()->create(['user_id' => $user->id]);
     $existingAppointment = Appointment::factory()->create([
@@ -70,7 +70,7 @@ it('returns the appointment that is less than one hour apart from the new appoin
         'end_date_time' => '2026-12-01 11:00:00',
     ]);
     Passport::actingAs($user);
-    
+
     $newAppointmentQuery = http_build_query([
         'calendar_id' => $calendar->id,
         'start_date_time' => '2026-12-01 11:30:00',
