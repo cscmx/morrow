@@ -33,3 +33,12 @@ it('returns only the appointments of the requested calendar', function () {
         ->assertStatus(200)
         ->assertJsonCount(2);
 });
+
+it('returns 422 when the calendar id is missing', function () {
+    $user = User::factory()->create();
+    Passport::actingAs($user);
+
+    $this->getJson('/api/appointments')
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['calendar_id']);
+});
