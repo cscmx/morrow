@@ -22,7 +22,7 @@ class AppointmentPolicy
      */
     public function view(User $user, Appointment $appointment): bool
     {
-        return false;
+        return $appointment->calendar->canAccess($user);
     }
 
     /**

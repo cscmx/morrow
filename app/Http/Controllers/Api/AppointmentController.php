@@ -119,7 +119,7 @@ class AppointmentController extends Controller
     public function show(Appointment $appointment)
     {
         Gate::authorize('view', $appointment);
-        return response()->json();
+        return response()->json($appointment->load('members'));
     }
 
 }
