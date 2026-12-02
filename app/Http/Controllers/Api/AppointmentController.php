@@ -44,4 +44,10 @@ class AppointmentController extends Controller
         $appointment->load('members');
         return response()->json(['appointment' => $appointment], 201);
     }
+
+    public function index(Request $request)
+    {
+        return response()->json([]);
+    }
+    
 }
