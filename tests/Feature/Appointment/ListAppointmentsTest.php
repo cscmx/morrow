@@ -12,7 +12,8 @@ it('returns 401 when listing appointments without a token', function ()
     $this->getJson('/api/appointments?calendar_id='.$calendar->id)->assertStatus(401);
 });
 
-it('returns 403 when a user pretends to lists the appointments of the calendar of another user', function () {
+it('returns 403 when a user pretends to lists the appointments of the calendar of another user', function () 
+{
     $user = User::factory()->create();
     $calendar = Calendar::factory()->create();
     Passport::actingAs($user);
@@ -20,7 +21,8 @@ it('returns 403 when a user pretends to lists the appointments of the calendar o
     $this->getJson('/api/appointments?calendar_id='.$calendar->id)->assertStatus(403);
 });
 
-it('returns only the appointments of the requested calendar', function () {
+it('returns only the appointments of the requested calendar', function () 
+{
     $user = User::factory()->create();
     $calendar = Calendar::factory()->create(['user_id' => $user->id]);
     $otherCalendar = Calendar::factory()->create(['user_id' => $user->id]);
@@ -34,7 +36,8 @@ it('returns only the appointments of the requested calendar', function () {
         ->assertJsonCount(2);
 });
 
-it('returns 422 when the calendar id is missing', function () {
+it('returns 422 when the calendar id is missing', function () 
+{
     $user = User::factory()->create();
     Passport::actingAs($user);
 
@@ -42,3 +45,26 @@ it('returns 422 when the calendar id is missing', function () {
         ->assertStatus(422)
         ->assertJsonValidationErrors(['calendar_id']);
 });
+
+it('returns the appointments ordered by start date', function () 
+{
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
+    $laterAppointment = Appointment::factory()->create([
+        'calendar_id' => $calendar->id,
+        'start_date_time' => '2026-12-20 10:00:00',
+        'end_date_time' => '2026-12-20 11:00:00',
+    ]);
+    $earlierAppointment = Appointment::factory()->create([
+        'calendar_id' => $calendar->id,
+        'start_date_time' => '2026-12-01 10:00:00',
+        'end_date_time' => '2026-12-01 11:00:00',
+    ]);
+    Passport::actingAs($user);
+
+    $this->getJson('/api/appointments?calendar_id='.$calendar->id)
+        ->assertStatus(200)
+        ->assertJsonPath('0.id', $earlierAppointment->id)
+        ->assertJsonPath('1.id', $laterAppointment->id);
+});
+
