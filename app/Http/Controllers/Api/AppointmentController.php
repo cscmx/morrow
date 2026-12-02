@@ -13,6 +13,7 @@ use Carbon\Carbon;
 class AppointmentController extends Controller
 {
     const DEFAULT_DURATION_MINUTES = 30;
+    const OVERLAP_MARGIN_MINUTES = 60;
 
     public function store(Request $request)
     {
@@ -74,23 +75,24 @@ class AppointmentController extends Controller
             'end_date_time' => ['nullable', 'date', 'after:start_date_time'],
             'appointment_id' => ['sometimes', 'exists:appointments,id'],
         ]);
-
+        
         $calendar = Calendar::find($validatedData['calendar_id']);
-
         Gate::authorize('view', $calendar);
-    
-        $start = Carbon::parse($validatedData['start_date_time']);
 
-        if (empty($validatedData['end_date_time'])) {
+        $start = Carbon::parse($validatedData['start_date_time']);
+        if (empty($validatedData['end_date_time'])) 
+        {
             $end = $start->copy()->addMinutes(self::DEFAULT_DURATION_MINUTES);
-        } else {
+        } 
+        else 
+        {
             $end = Carbon::parse($validatedData['end_date_time']);
         }
     
         $appointments = $calendar->appointments()
         ->with('members')
-        ->where('start_date_time', '<', $end)
-        ->where('end_date_time', '>', $start)
+        ->where('start_date_time', '<', $end->copy()->addMinutes(self::OVERLAP_MARGIN_MINUTES))
+        ->where('end_date_time', '>', $start->copy()->subMinutes(self::OVERLAP_MARGIN_MINUTES))
         ->orderBy('start_date_time')
         ->get();
  
