@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Appointment;
+use App\Models\Calendar;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Carbon\Carbon;
+
+class AppointmentController extends Controller
+{
+    const DEFAULT_DURATION_MINUTES = 30;
+
+    public function store(Request $request)
+    {
+        $validatedData = $request->validate([
+            'calendar_id' => ['required', 'exists:calendars,id'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'start_date_time' => ['required', 'date'],
+            'end_date_time' => ['nullable', 'date', 'after:start_date_time'],
+            'is_highlighted' => ['sometimes', 'boolean'],
+            'member_ids' => ['sometimes', 'array'],
+            'member_ids.*' => ['integer', Rule::exists('members', 'id')->where('calendar_id', $request->input('calendar_id'))],
+        ]);
+        $calendar = Calendar::find($validatedData['calendar_id']);
+        $memberIds = $validatedData['member_ids'] ?? [];
+
+        if (empty($validatedData['end_date_time'])) 
+            {
+                $start = Carbon::parse($validatedData['start_date_time']);
+                $validatedData['end_date_time'] = $start->addMinutes(self::DEFAULT_DURATION_MINUTES);
+            }
+
+        Gate::authorize('create', [Appointment::class, $calendar]);
+        
+        unset($validatedData['calendar_id'], $validatedData['member_ids']);
+
+        $appointment = $calendar->appointments()->create($validatedData);
+        $appointment->members()->sync($memberIds);
+        $appointment->load('members');
+        return response()->json(['appointment' => $appointment], 201);
+    }
+}

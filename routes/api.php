@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\MemberController;
+use App\Http\Controllers\Api\AppointmentController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -31,5 +32,6 @@ Route::middleware('auth:api')->group(function()
     Route::get('/members', [MemberController::class, 'index']);
     Route::put('/members/{member}', [MemberController::class, 'update']);
     Route::delete('/members/{member}', [MemberController::class, 'destroy']);
+    Route::post('/appointments', [AppointmentController::class, 'store']);
 });
 
