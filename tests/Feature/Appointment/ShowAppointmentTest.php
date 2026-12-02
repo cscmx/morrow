@@ -21,3 +21,18 @@ it('returns 403 when a user shows an appointment of the calendar of another user
 
     $this->getJson('/api/appointments/'.$appointment->id)->assertStatus(403);
 });
+
+it('returns 200 when the owner shows an appointment with its members', function () 
+{
+    $owner = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $owner->id]);
+    $member = Member::factory()->create(['calendar_id' => $calendar->id]);
+    $appointment = Appointment::factory()->create(['calendar_id' => $calendar->id]);
+    $appointment->members()->attach($member->id);
+    Passport::actingAs($owner);
+
+    $this->getJson('/api/appointments/'.$appointment->id)
+        ->assertStatus(200)
+        ->assertJsonPath('id', $appointment->id)
+        ->assertJsonCount(1, 'members');
+});
