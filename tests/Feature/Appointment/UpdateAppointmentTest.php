@@ -94,3 +94,15 @@ it('replaces the members of the appointment', function ()
         'member_id' => $oldMember->id,
     ]);
 });
+
+it('returns 404 when updating an appointment that does not exist', function () 
+{
+    $user = User::factory()->create();
+    Passport::actingAs($user);
+
+    $this->putJson('/api/appointments/9999', [
+        'title' => 'New title',
+        'start_date_time' => '2026-12-02 09:00:00',
+        'end_date_time' => '2026-12-02 10:00:00',
+    ])->assertStatus(404);
+});
