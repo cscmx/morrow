@@ -5,7 +5,8 @@ use App\Models\Calendar;
 use App\Models\User;
 use Laravel\Passport\Passport;
 
-it('returns 401 when checking overlaps without a token', function () {
+it('returns 401 when checking overlaps without a token', function () 
+{
     $calendar = Calendar::factory()->create();
     $query = http_build_query([
         'calendar_id' => $calendar->id,
@@ -14,7 +15,8 @@ it('returns 401 when checking overlaps without a token', function () {
     $this->getJson('/api/appointments/overlaps?'.$query)->assertStatus(401);
 });
 
-it('returns 403 when a user tries to check the overlaps in the calendar of another user', function () {
+it('returns 403 when a user tries to check the overlaps in the calendar of another user', function () 
+{
     $user = User::factory()->create();
     $calendar = Calendar::factory()->create();
     Passport::actingAs($user);
@@ -27,7 +29,8 @@ it('returns 403 when a user tries to check the overlaps in the calendar of anoth
     $this->getJson('/api/appointments/overlaps?'.$query)->assertStatus(403);
 });
 
-it('returns the appointments that overlap with the proposed dates for a new appointment', function () {
+it('returns the appointments that overlap with the proposed dates for a new appointment', function () 
+{
     $user = User::factory()->create();
     $calendar = Calendar::factory()->create(['user_id' => $user->id]);
     $existingAppointment = Appointment::factory()->create([
@@ -47,4 +50,13 @@ it('returns the appointments that overlap with the proposed dates for a new appo
         ->assertStatus(200)
         ->assertJsonCount(1)
         ->assertJsonPath('0.id', $existingAppointment->id);
+});
+
+it('returns 422 when the data is missing', function () 
+{
+    $user = User::factory()->create();
+    Passport::actingAs($user);
+
+    $this->getJson('/api/appointments/overlaps')
+        ->assertStatus(422)->assertJsonValidationErrors(['calendar_id', 'start_date_time']);
 });
