@@ -78,7 +78,23 @@ class AppointmentController extends Controller
         $calendar = Calendar::find($validatedData['calendar_id']);
 
         Gate::authorize('view', $calendar);
-        return response()->json([]);
+    
+        $start = Carbon::parse($validatedData['start_date_time']);
+
+        if (empty($validatedData['end_date_time'])) {
+            $end = $start->copy()->addMinutes(self::DEFAULT_DURATION_MINUTES);
+        } else {
+            $end = Carbon::parse($validatedData['end_date_time']);
+        }
+    
+        $appointments = $calendar->appointments()
+        ->with('members')
+        ->where('start_date_time', '<', $end)
+        ->where('end_date_time', '>', $start)
+        ->orderBy('start_date_time')
+        ->get();
+ 
+        return response()->json($appointments);
     }
 
 }
