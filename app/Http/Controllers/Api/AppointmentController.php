@@ -131,8 +131,20 @@ class AppointmentController extends Controller
             'start_date_time' => ['required', 'date'],
             'end_date_time' => ['required', 'date', 'after:start_date_time'],
             'is_highlighted' => ['sometimes', 'boolean'],
+            'member_ids' => ['sometimes', 'array'],
+            'member_ids.*' => ['integer', Rule::exists('members', 'id')->where('calendar_id', $appointment->calendar_id),
+            ],
         ]);
+
+        if (isset($validatedData['member_ids'])) 
+        {
+            $appointment->members()->sync($validatedData['member_ids']);
+        }
+
+        unset($validatedData['member_ids']);
+
         $appointment->update($validatedData);
+        $appointment->load('members');
 
         return response()->json(['appointment' => $appointment]);
     }
