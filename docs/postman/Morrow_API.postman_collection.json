@@ -9,6 +9,478 @@
   },
   "item": [
     {
+      "name": "Check overlaps",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/appointments/overlaps?calendar_id=1&start_date_time=2026-12-01 10:30:00&end_date_time=2026-12-01 11:30:00",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments",
+            "overlaps"
+          ],
+          "query": [
+            {
+              "key": "calendar_id",
+              "value": "1"
+            },
+            {
+              "key": "start_date_time",
+              "value": "2026-12-01 10:30:00"
+            },
+            {
+              "key": "end_date_time",
+              "value": "2026-12-01 11:30:00"
+            }
+          ]
+        },
+        "description": "Returns the appointments of a calendar that overlap, or are less than one hour apart from, a proposed time. It only warns: it never blocks anything. The user needs access to the calendar.\n\n**Authentication**\n\nRequires a Bearer token (`Authorization: Bearer YOUR_TOKEN`).\n\n**Query parameters**\n\n| Parameter | Required | Description |\n| --- | --- | --- |\n| calendar_id | yes | The id of the calendar |\n| start_date_time | yes | Start of the proposed appointment |\n| end_date_time | no | End of the proposed appointment. Default: 30 minutes after `start_date_time` |\n\n**Responses**\n\n- `200`: returns an array of appointments with their members (can be empty).\n    \n- `401`: missing or invalid token.\n    \n- `403`: the user has no access to the calendar.\n    \n- `422`: validation error."
+      },
+      "response": [
+        {
+          "name": "200 OK with overlaps",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/overlaps?calendar_id=1&start_date_time=2026-12-01 10:30:00&end_date_time=2026-12-01 11:30:00",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "overlaps"
+              ],
+              "query": [
+                {
+                  "key": "calendar_id",
+                  "value": "1"
+                },
+                {
+                  "key": "start_date_time",
+                  "value": "2026-12-01 10:30:00"
+                },
+                {
+                  "key": "end_date_time",
+                  "value": "2026-12-01 11:30:00"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 20:17:06 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "[\n  {\n    \"id\": 1,\n    \"calendar_id\": 1,\n    \"title\": \"Dentist\",\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01T10:00:00.000000Z\",\n    \"end_date_time\": \"2026-12-01T11:00:00.000000Z\",\n    \"is_highlighted\": true,\n    \"created_at\": \"2026-12-01T22:57:29.000000Z\",\n    \"updated_at\": \"2026-12-01T22:57:29.000000Z\",\n    \"members\": [\n      {\n        \"id\": 1,\n        \"calendar_id\": 1,\n        \"name\": \"Lidia\",\n        \"date_of_birth\": \"1990-05-12\",\n        \"category\": \"person\",\n        \"color\": \"#a5b4fc\",\n        \"created_at\": \"2026-12-01T22:51:58.000000Z\",\n        \"updated_at\": \"2026-12-01T22:51:58.000000Z\",\n        \"pivot\": {\n          \"appointment_id\": 1,\n          \"member_id\": 1\n        }\n      }\n    ]\n  }\n]"
+        },
+        {
+          "name": "200 no overlaps",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/overlaps?calendar_id=1&start_date_time=2026-12-01 14:00:00&end_date_time=2026-12-01 15:00:00",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "overlaps"
+              ],
+              "query": [
+                {
+                  "key": "calendar_id",
+                  "value": "1"
+                },
+                {
+                  "key": "start_date_time",
+                  "value": "2026-12-01 14:00:00"
+                },
+                {
+                  "key": "end_date_time",
+                  "value": "2026-12-01 15:00:00"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 20:37:55 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "[]"
+        },
+        {
+          "name": "200 with margin",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/overlaps?calendar_id=1&start_date_time=2026-12-01 12:00:00&end_date_time=2026-12-01 12:30:00",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "overlaps"
+              ],
+              "query": [
+                {
+                  "key": "calendar_id",
+                  "value": "1"
+                },
+                {
+                  "key": "start_date_time",
+                  "value": "2026-12-01 12:00:00"
+                },
+                {
+                  "key": "end_date_time",
+                  "value": "2026-12-01 12:30:00"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 20:39:27 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "[\n  {\n    \"id\": 4,\n    \"calendar_id\": 1,\n    \"title\": \"School meeting\",\n    \"description\": \"Updating meeting for Jorge\",\n    \"start_date_time\": \"2026-12-01T11:30:00.000000Z\",\n    \"end_date_time\": \"2026-12-01T12:00:00.000000Z\",\n    \"is_highlighted\": true,\n    \"created_at\": \"2026-12-02T20:38:58.000000Z\",\n    \"updated_at\": \"2026-12-02T20:38:58.000000Z\",\n    \"members\": [\n      {\n        \"id\": 1,\n        \"calendar_id\": 1,\n        \"name\": \"Lidia\",\n        \"date_of_birth\": \"1990-05-12\",\n        \"category\": \"person\",\n        \"color\": \"#a5b4fc\",\n        \"created_at\": \"2026-12-01T22:51:58.000000Z\",\n        \"updated_at\": \"2026-12-01T22:51:58.000000Z\",\n        \"pivot\": {\n          \"appointment_id\": 4,\n          \"member_id\": 1\n        }\n      }\n    ]\n  }\n]"
+        },
+        {
+          "name": "401 unauthenticated",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/overlaps?calendar_id=1&start_date_time=2026-12-01 12:00:00&end_date_time=2026-12-01 12:30:00",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "overlaps"
+              ],
+              "query": [
+                {
+                  "key": "calendar_id",
+                  "value": "1"
+                },
+                {
+                  "key": "start_date_time",
+                  "value": "2026-12-01 12:00:00"
+                },
+                {
+                  "key": "end_date_time",
+                  "value": "2026-12-01 12:30:00"
+                }
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 20:40:22 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+        },
+        {
+          "name": "403 not allowed",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/overlaps?calendar_id=1&start_date_time=2026-12-01 12:00:00&end_date_time=2026-12-01 12:30:00",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "overlaps"
+              ],
+              "query": [
+                {
+                  "key": "calendar_id",
+                  "value": "1"
+                },
+                {
+                  "key": "start_date_time",
+                  "value": "2026-12-01 12:00:00"
+                },
+                {
+                  "key": "end_date_time",
+                  "value": "2026-12-01 12:30:00"
+                }
+              ]
+            }
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 20:45:22 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+        },
+        {
+          "name": "422 missing data",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/overlaps?&start_date_time=2026-12-01 12:00:00&end_date_time=2026-12-01 12:30:00",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "overlaps"
+              ],
+              "query": [
+                {
+                  "key": "",
+                  "value": null
+                },
+                {
+                  "key": "start_date_time",
+                  "value": "2026-12-01 12:00:00"
+                },
+                {
+                  "key": "end_date_time",
+                  "value": "2026-12-01 12:30:00"
+                }
+              ]
+            }
+          },
+          "status": "Unprocessable Content",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 20:46:13 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"The calendar id field is required.\",\n  \"errors\": {\n    \"calendar_id\": [\n      \"The calendar id field is required.\"\n    ]\n  }\n}"
+        }
+      ]
+    },
+    {
       "name": "List Appointments",
       "request": {
         "method": "GET",
@@ -369,7 +841,7 @@
             "appointments"
           ]
         },
-        "description": "Creates a new appointment in a calendar. Anyone with access to the calendar can create appointments.\n\n**Authentication**\n\nRequires a Bearer token (`Authorization: Bearer YOUR_TOKEN`).\n\n**Body (JSON)**\n\n| Field | Type | Required | Rules |\n| --- | --- | --- | --- |\n| calendar_id | integer | yes | must be an existing calendar |\n| title | string | yes | max 255 characters |\n| description | string | no |  |\n| start_date_time | datetime | yes | for example `2026-12-01 10:00:00` |\n| end_date_time | datetime | yes | must be after `start_date_time` |\n| is_highlighted | boolean | no | default `false` |\n| status | string | no | `scheduled` (default), `completed` or `cancelled` |\n| member_ids | array of integers | no | members of the same calendar |\n\n**Responses**\n\n\\-`201`: appointment created. Returns `appointment` with its `members`. Dates are returned in ISO 8601 (UTC).  \n\\-`401`: missing or invalid token.  \n\\-`403`: the user has no access to the calendar.  \n\\-`422`: validation error."
+        "description": "Creates a new appointment in a calendar. Anyone with access to the calendar can create appointments.\n\n**Authentication**\n\nRequires a Bearer token (`Authorization: Bearer YOUR_TOKEN`).\n\n**Body (JSON)**\n\n| Field | Type | Required | Rules |\n| --- | --- | --- | --- |\n| calendar_id | integer | yes | must be an existing calendar |\n| title | string | yes | max 255 characters |\n| description | string | no |  |\n| start_date_time | datetime | yes | for example `2026-12-01 10:00:00` |\n| end_date_time | datetime | yes | must be after `start_date_time` |\n| is_highlighted | boolean | no | default `false` |\n| member_ids | array of integers | no | members of the same calendar |\n|  |  |  |  |\n\n**Responses**\n\n\\-`201`: appointment created. Returns `appointment` with its `members`. Dates are returned in ISO 8601 (UTC).  \n\\-`401`: missing or invalid token.  \n\\-`403`: the user has no access to the calendar.  \n\\-`422`: validation error."
       },
       "response": [
         {
@@ -3241,7 +3713,7 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}/api/users/5?id=",
+          "raw": "{{base_url}}/api/users/5",
           "host": [
             "{{base_url}}"
           ],
@@ -3249,13 +3721,6 @@
             "api",
             "users",
             "5"
-          ],
-          "query": [
-            {
-              "key": "id",
-              "value": "",
-              "description": "The id of the user"
-            }
           ]
         },
         "description": "Deletes a user. Admins can delete any user. A normal user can only delete their own account.\n\n**Authentication**\n\nRequires a Bearer token (`Authorization: Bearer YOUR_TOKEN`).\n\n**URL parameters**\n\n| Parameter | Description |\n| --- | --- |\n| id | The id of the user |\n\n**Responses**\n\n\\-`204`: user deleted. The response has no body.  \n\\-`401`: missing or invalid token.  \n\\-`403`: a normal user tried to delete another user.  \n\\-`404`: the user does not exist."
@@ -3884,14 +4349,14 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}/api/users/6",
+          "raw": "{{base_url}}/api/users/1",
           "host": [
             "{{base_url}}"
           ],
           "path": [
             "api",
             "users",
-            "6"
+            "1"
           ]
         },
         "description": "Returns a single user. Admins can see any user. A normal user can only see their own data.\n\n**Authentication**\n\nRequires a Bearer token (`Authorization: Bearer YOUR_TOKEN`).\n\n**URL parameters**\n\n| Parameter | Description |\n| --- | --- |\n| id | The id of the user |\n\n**Responses**\n\n\\-`200`: returns the user.  \n\\-`401`: missing or invalid token.  \n\\-`403`: a normal user asked for another user.  \n\\-`404`: the user does not exist."
@@ -3966,7 +4431,7 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/users/1?i",
+              "raw": "{{base_url}}/api/users/1",
               "host": [
                 "{{base_url}}"
               ],
@@ -3974,13 +4439,6 @@
                 "api",
                 "users",
                 "1"
-              ],
-              "query": [
-                {
-                  "key": "i",
-                  "value": null,
-                  "description": "The id of the user"
-                }
               ]
             }
           },
