@@ -68,3 +68,19 @@ it('returns the appointments ordered by start date', function ()
         ->assertJsonPath('1.id', $laterAppointment->id);
 });
 
+it('filters the appointments by member', function () {
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
+    $member = Member::factory()->create(['calendar_id' => $calendar->id]);
+    $appointmentWithMember = Appointment::factory()->create(['calendar_id' => $calendar->id]);
+    $appointmentWithMember->members()->attach($member->id);
+    
+    Appointment::factory()->create(['calendar_id' => $calendar->id]);
+    Passport::actingAs($user);
+    $query = http_build_query(['calendar_id' => $calendar->id, 'member_id' => $member->id]);
+
+    $this->getJson('/api/appointments?' . $query)
+        ->assertStatus(200)
+        ->assertJsonCount(1)
+        ->assertJsonPath('0.id', $withMember->id);
+});
