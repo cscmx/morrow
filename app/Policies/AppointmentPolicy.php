@@ -38,7 +38,7 @@ class AppointmentPolicy
      */
     public function update(User $user, Appointment $appointment): bool
     {
-        return false;
+        return $appointment->calendar->canAccess($user);
     }
 
     /**

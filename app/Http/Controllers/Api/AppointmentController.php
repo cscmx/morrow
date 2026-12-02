@@ -125,7 +125,16 @@ class AppointmentController extends Controller
     public function update(Request $request, Appointment $appointment)
     {
         Gate::authorize('update', $appointment);
-        return response()->json($appointment);
+        $validatedData = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'start_date_time' => ['required', 'date'],
+            'end_date_time' => ['required', 'date', 'after:start_date_time'],
+            'is_highlighted' => ['sometimes', 'boolean'],
+        ]);
+        $appointment->update($validatedData);
+
+        return response()->json(['appointment' => $appointment]);
     }
 
 }
