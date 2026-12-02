@@ -9,6 +9,339 @@
   },
   "item": [
     {
+      "name": "Next appointment",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        },
+        "description": "Returns the next upcoming appointment of a calendar, or `null` if there is none. The user needs access to the calendar.\n\n**Authentication**\n\nRequires a Bearer token (`Authorization: Bearer YOUR_TOKEN`).\n\n**Query parameters**\n\n| Parameter | Required | Description |\n| --- | --- | --- |\n| calendar_id | yes | The id of the calendar |\n\n**Responses**\n\n- `200`: returns `appointment` with its members, or `appointment: null` if there are no upcoming appointments.\n    \n- `401`: missing or invalid token.\n    \n- `403`: the user has no access to the calendar.\n    \n- `422`: `calendar_id` is missing."
+      },
+      "response": [
+        {
+          "name": "200 no future appointments",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/next?calendar_id=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "next"
+              ],
+              "query": [
+                {
+                  "key": "calendar_id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 21:45:49 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"appointment\": null\n}"
+        },
+        {
+          "name": "200 next appointment",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/next?calendar_id=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "next"
+              ],
+              "query": [
+                {
+                  "key": "calendar_id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 21:49:10 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"appointment\": {\n    \"id\": 5,\n    \"calendar_id\": 1,\n    \"title\": \"Birthday party\",\n    \"description\": \"Pedro's birthday party\",\n    \"start_date_time\": \"2026-12-12T14:00:00.000000Z\",\n    \"end_date_time\": \"2026-12-12T18:00:00.000000Z\",\n    \"is_highlighted\": true,\n    \"created_at\": \"2026-12-02T21:48:57.000000Z\",\n    \"updated_at\": \"2026-12-02T21:48:57.000000Z\",\n    \"members\": [\n      {\n        \"id\": 1,\n        \"calendar_id\": 1,\n        \"name\": \"Lidia\",\n        \"date_of_birth\": \"1990-05-12\",\n        \"category\": \"person\",\n        \"color\": \"#a5b4fc\",\n        \"created_at\": \"2026-12-01T22:51:58.000000Z\",\n        \"updated_at\": \"2026-12-01T22:51:58.000000Z\",\n        \"pivot\": {\n          \"appointment_id\": 5,\n          \"member_id\": 1\n        }\n      }\n    ]\n  }\n}"
+        },
+        {
+          "name": "422 missing data",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/next?calendar_id=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "next"
+              ],
+              "query": [
+                {
+                  "key": "calendar_id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "status": "Unprocessable Content",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 21:49:57 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"The calendar id field is required.\",\n  \"errors\": {\n    \"calendar_id\": [\n      \"The calendar id field is required.\"\n    ]\n  }\n}"
+        },
+        {
+          "name": "403 unauthorized",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/next?calendar_id=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "next"
+              ],
+              "query": [
+                {
+                  "key": "calendar_id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 21:51:24 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+        },
+        {
+          "name": "401 unauthenticated",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/next?calendar_id=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "next"
+              ],
+              "query": [
+                {
+                  "key": "calendar_id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 21:51:53 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+        }
+      ]
+    },
+    {
       "name": "Check overlaps",
       "request": {
         "method": "GET",

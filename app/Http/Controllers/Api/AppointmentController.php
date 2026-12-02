@@ -99,4 +99,21 @@ class AppointmentController extends Controller
         return response()->json($appointments);
     }
 
+    public function next(Request $request)
+    {
+        $validatedData = $request->validate([
+            'calendar_id' => ['required', 'exists:calendars,id'],
+        ]);
+        $calendar = Calendar::find($validatedData['calendar_id']);
+
+        Gate::authorize('view', $calendar);
+        $appointment = $calendar->appointments()
+            ->with('members')
+            ->where('start_date_time', '>=', now())
+            ->orderBy('start_date_time')
+            ->first();
+
+        return response()->json(['appointment' => $appointment]);
+    }
+
 }
