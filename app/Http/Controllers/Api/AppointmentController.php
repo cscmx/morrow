@@ -68,6 +68,16 @@ class AppointmentController extends Controller
 
     public function overlaps(Request $request)
     {
+        $validatedData = $request->validate([
+            'calendar_id' => ['required', 'exists:calendars,id'],
+            'start_date_time' => ['required', 'date'],
+            'end_date_time' => ['nullable', 'date', 'after:start_date_time'],
+            'appointment_id' => ['sometimes', 'exists:appointments,id'],
+        ]);
+
+        $calendar = Calendar::find($validatedData['calendar_id']);
+
+        Gate::authorize('view', $calendar);
         return response()->json([]);
     }
 
