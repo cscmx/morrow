@@ -116,4 +116,9 @@ class AppointmentController extends Controller
         return response()->json(['appointment' => $appointment]);
     }
 
+    public function show()
+    {
+        return response()->json();
+    }
+
 }
