@@ -99,4 +99,9 @@ class AppointmentController extends Controller
         return response()->json($appointments);
     }
 
+    public function next(Request $request)
+    {
+        return response()->json(['appointment' => null]);
+    }
+
 }
