@@ -9,6 +9,338 @@
   },
   "item": [
     {
+      "name": "List Appointments",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"calendar_id\": 1,\n    \"title\": \"Dentist\",\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01 10:00:00\",\n    \"end_date_time\": \"2026-12-01 11:00:00\",\n    \"is_highlighted\": true,\n    \"member_ids\": [1]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/appointments?calendar_id=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "appointments"
+          ],
+          "query": [
+            {
+              "key": "calendar_id",
+              "value": "1"
+            }
+          ]
+        },
+        "description": "Returns the appointments of a calendar, ordered by start date, with their members. The user needs access to the calendar.\n\n**Authentication**\n\nRequires a Bearer token (`Authorization: Bearer YOUR_TOKEN`).\n\n**Query parameters**\n\n| Parameter | Required | Description |\n| --- | --- | --- |\n| calendar_id | yes | The id of the calendar |\n| member_id | no | Only appointments with this member |\n\nFilters can be combined.\n\n**Responses**\n\n\\-`200`: returns an array of appointments (can be empty).  \n\\-`401`: missing or invalid token.  \n\\-`403`: the user has no access to the calendar.  \n\\-`422`: `calendar_id` is missing or or \\`member_id\\` is not valid."
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"calendar_id\": 1,\n    \"title\": \"Dentist\",\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01 10:00:00\",\n    \"end_date_time\": \"2026-12-01 11:00:00\",\n    \"is_highlighted\": true,\n    \"member_ids\": [1]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/appointments?calendar_id=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ],
+              "query": [
+                {
+                  "key": "calendar_id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 12:23:49 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "[\n  {\n    \"id\": 1,\n    \"calendar_id\": 1,\n    \"title\": \"Dentist\",\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01T10:00:00.000000Z\",\n    \"end_date_time\": \"2026-12-01T11:00:00.000000Z\",\n    \"is_highlighted\": true,\n    \"created_at\": \"2026-12-01T22:57:29.000000Z\",\n    \"updated_at\": \"2026-12-01T22:57:29.000000Z\",\n    \"members\": [\n      {\n        \"id\": 1,\n        \"calendar_id\": 1,\n        \"name\": \"Lidia\",\n        \"date_of_birth\": \"1990-05-12\",\n        \"category\": \"person\",\n        \"color\": \"#a5b4fc\",\n        \"created_at\": \"2026-12-01T22:51:58.000000Z\",\n        \"updated_at\": \"2026-12-01T22:51:58.000000Z\",\n        \"pivot\": {\n          \"appointment_id\": 1,\n          \"member_id\": 1\n        }\n      }\n    ]\n  }\n]"
+        },
+        {
+          "name": "403 unauthorized",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"calendar_id\": 1,\n    \"title\": \"Dentist\",\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01 10:00:00\",\n    \"end_date_time\": \"2026-12-01 11:00:00\",\n    \"is_highlighted\": true,\n    \"member_ids\": [1]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/appointments?calendar_id=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ],
+              "query": [
+                {
+                  "key": "calendar_id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 12:24:24 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+        },
+        {
+          "name": "422 calendar_id is required",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\n    \"title\": \"Dentist\",\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01 10:00:00\",\n    \"end_date_time\": \"2026-12-01 11:00:00\",\n    \"is_highlighted\": true,\n    \"member_ids\": [1]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/appointments?calendar_id=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ],
+              "query": [
+                {
+                  "key": "calendar_id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "status": "Unprocessable Content",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 12:30:08 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"The calendar id field is required.\",\n  \"errors\": {\n    \"calendar_id\": [\n      \"The calendar id field is required.\"\n    ]\n  }\n}"
+        },
+        {
+          "name": "200 Ok filter by member_id",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"calendar_id\": 1,\n    \"title\": \"Dentist\",\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01 10:00:00\",\n    \"end_date_time\": \"2026-12-01 11:00:00\",\n    \"is_highlighted\": true,\n    \"member_ids\": [1]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/appointments?calendar_id=1&member_id=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ],
+              "query": [
+                {
+                  "key": "calendar_id",
+                  "value": "1"
+                },
+                {
+                  "key": "member_id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Host",
+              "value": "127.0.0.1:8000"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "PHP/8.4.27"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, private"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 02 Dec 2026 12:32:36 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ],
+          "cookie": [],
+          "body": "[\n  {\n    \"id\": 1,\n    \"calendar_id\": 1,\n    \"title\": \"Dentist\",\n    \"description\": \"Check-up\",\n    \"start_date_time\": \"2026-12-01T10:00:00.000000Z\",\n    \"end_date_time\": \"2026-12-01T11:00:00.000000Z\",\n    \"is_highlighted\": true,\n    \"created_at\": \"2026-12-01T22:57:29.000000Z\",\n    \"updated_at\": \"2026-12-01T22:57:29.000000Z\",\n    \"members\": [\n      {\n        \"id\": 1,\n        \"calendar_id\": 1,\n        \"name\": \"Lidia\",\n        \"date_of_birth\": \"1990-05-12\",\n        \"category\": \"person\",\n        \"color\": \"#a5b4fc\",\n        \"created_at\": \"2026-12-01T22:51:58.000000Z\",\n        \"updated_at\": \"2026-12-01T22:51:58.000000Z\",\n        \"pivot\": {\n          \"appointment_id\": 1,\n          \"member_id\": 1\n        }\n      }\n    ]\n  }\n]"
+        }
+      ]
+    },
+    {
       "name": "Create appointment",
       "request": {
         "method": "POST",

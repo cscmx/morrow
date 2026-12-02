@@ -74,13 +74,13 @@ it('filters the appointments by member', function () {
     $member = Member::factory()->create(['calendar_id' => $calendar->id]);
     $appointmentWithMember = Appointment::factory()->create(['calendar_id' => $calendar->id]);
     $appointmentWithMember->members()->attach($member->id);
-    
+
     Appointment::factory()->create(['calendar_id' => $calendar->id]);
     Passport::actingAs($user);
     $query = http_build_query(['calendar_id' => $calendar->id, 'member_id' => $member->id]);
 
-    $this->getJson('/api/appointments?' . $query)
+    $this->getJson('/api/appointments?'.$query)
         ->assertStatus(200)
         ->assertJsonCount(1)
-        ->assertJsonPath('0.id', $withMember->id);
+        ->assertJsonPath('0.id', $appointmentWithMember->id);
 });
