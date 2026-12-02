@@ -124,6 +124,7 @@ class AppointmentController extends Controller
 
     public function update(Request $request, Appointment $appointment)
     {
+        Gate::authorize('update', $appointment);
         return response()->json($appointment);
     }
 
