@@ -66,4 +66,9 @@ class AppointmentController extends Controller
         return response()->json($query->orderBy('start_date_time')->get());
     }
 
+    public function overlaps(Request $request)
+    {
+        return response()->json([]);
+    }
+
 }

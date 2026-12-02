@@ -34,6 +34,7 @@ Route::middleware('auth:api')->group(function()
     Route::delete('/members/{member}', [MemberController::class, 'destroy']);
     Route::post('/appointments', [AppointmentController::class, 'store']);  
     Route::get('/appointments', [AppointmentController::class, 'index']);
+    Route::get('/appointments/overlaps', [AppointmentController::class, 'overlaps']);
 
 });
 
