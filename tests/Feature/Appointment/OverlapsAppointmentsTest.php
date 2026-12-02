@@ -61,7 +61,8 @@ it('returns 422 when the data is missing', function ()
         ->assertStatus(422)->assertJsonValidationErrors(['calendar_id', 'start_date_time']);
 });
 
-it('returns the appointments that are less than one hour apart from the new appointment proposed', function () {
+it('returns the appointments that are less than one hour apart from the new appointment proposed', function () 
+{
     $user = User::factory()->create();
     $calendar = Calendar::factory()->create(['user_id' => $user->id]);
     $existingAppointment = Appointment::factory()->create([
