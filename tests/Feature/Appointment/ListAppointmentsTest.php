@@ -19,3 +19,17 @@ it('returns 403 when a user pretends to lists the appointments of the calendar o
 
     $this->getJson('/api/appointments?calendar_id='.$calendar->id)->assertStatus(403);
 });
+
+it('returns only the appointments of the requested calendar', function () {
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
+    $otherCalendar = Calendar::factory()->create(['user_id' => $user->id]);
+    Appointment::factory()->count(2)->create(['calendar_id' => $calendar->id]);
+    Appointment::factory()->create(['calendar_id' => $otherCalendar->id]);
+
+    Passport::actingAs($user);
+
+    $this->getJson('/api/appointments?calendar_id='.$calendar->id)
+        ->assertStatus(200)
+        ->assertJsonCount(2);
+});
