@@ -37,6 +37,6 @@ Route::middleware('auth:api')->group(function()
     Route::get('/appointments/overlaps', [AppointmentController::class, 'overlaps']);
     Route::get('/appointments/next', [AppointmentController::class, 'next']);
     Route::get('/appointments/{appointment}', [AppointmentController::class, 'show']);
-
+    Route::put('/appointments/{appointment}', [AppointmentController::class, 'update']);
 });
 

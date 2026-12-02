@@ -122,4 +122,9 @@ class AppointmentController extends Controller
         return response()->json($appointment->load('members'));
     }
 
+    public function update(Request $request, Appointment $appointment)
+    {
+        return response()->json($appointment);
+    }
+
 }
