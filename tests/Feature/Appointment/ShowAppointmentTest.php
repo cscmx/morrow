@@ -36,3 +36,11 @@ it('returns 200 when the owner shows an appointment with its members', function 
         ->assertJsonPath('id', $appointment->id)
         ->assertJsonCount(1, 'members');
 });
+
+it('returns 404 when the appointment does not exist', function () 
+{
+    $user = User::factory()->create();
+    Passport::actingAs($user);
+
+    $this->getJson('/api/appointments/9999')->assertStatus(404);
+});
