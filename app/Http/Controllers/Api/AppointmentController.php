@@ -44,4 +44,26 @@ class AppointmentController extends Controller
         $appointment->load('members');
         return response()->json(['appointment' => $appointment], 201);
     }
+
+    public function index(Request $request)
+    {
+        $validatedData = $request->validate([
+            'calendar_id' => ['required', 'exists:calendars,id'],
+            'member_id' => ['sometimes', 'exists:members,id'],
+        ]);
+        $calendar = Calendar::find($validatedData['calendar_id']);
+        Gate::authorize('view', $calendar);
+        $query = $calendar->appointments()->with('members');
+
+        if ($request->filled('member_id')) 
+        {
+            $query->whereHas('members', function ($subQuery) use ($request) 
+            {
+                $subQuery->where('members.id', $request->member_id);
+            });
+        }
+
+        return response()->json($query->orderBy('start_date_time')->get());
+    }
+
 }

@@ -32,6 +32,8 @@ Route::middleware('auth:api')->group(function()
     Route::get('/members', [MemberController::class, 'index']);
     Route::put('/members/{member}', [MemberController::class, 'update']);
     Route::delete('/members/{member}', [MemberController::class, 'destroy']);
-    Route::post('/appointments', [AppointmentController::class, 'store']);
+    Route::post('/appointments', [AppointmentController::class, 'store']);  
+    Route::get('/appointments', [AppointmentController::class, 'index']);
+
 });
 
