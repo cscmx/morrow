@@ -29,3 +29,25 @@ it('returns 403 when a user updates an appointment in a calendar where is not au
         'end_date_time' => '2026-12-02 10:00:00',
     ])->assertStatus(403);
 });
+
+it('returns 200 when the owner updates an appointment', function () 
+{
+    $owner = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $owner->id]);
+    $appointment = Appointment::factory()->create(['calendar_id' => $calendar->id]);
+    Passport::actingAs($owner);
+
+    $this->putJson('/api/appointments/'.$appointment->id, [
+        'title' => 'New title',
+        'start_date_time' => '2026-12-02 09:00:00',
+        'end_date_time' => '2026-12-02 10:00:00',
+        'is_highlighted' => true,
+    ])->assertStatus(200);
+
+    $this->assertDatabaseHas('appointments', [
+        'id' => $appointment->id,
+        'title' => 'New title',
+        'start_date_time' => '2026-12-02 09:00:00',
+        'is_highlighted' => true,
+    ]);
+});
