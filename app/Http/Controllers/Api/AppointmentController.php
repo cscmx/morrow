@@ -53,7 +53,7 @@ class AppointmentController extends Controller
         $calendar = Calendar::find($validatedData['calendar_id']);
         Gate::authorize('view', $calendar);
 
-        return response()->json($calendar->appointments()->with('members')->get());
+        return response()->json($calendar->appointments()->with('members')->orderBy('start_date_time')->get());
     }
 
 }
