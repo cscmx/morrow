@@ -51,3 +51,18 @@ it('returns 200 when the owner updates an appointment', function ()
         'is_highlighted' => true,
     ]);
 });
+
+it('returns 422 when updating an appointment with the end before the start', function () 
+{
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
+    $appointment = Appointment::factory()->create(['calendar_id' => $calendar->id]);
+    Passport::actingAs($user);
+
+    $this->putJson('/api/appointments/'.$appointment->id, [
+        'title' => 'New title',
+        'start_date_time' => '2026-12-02 10:00:00',
+        'end_date_time' => '2026-12-02 09:00:00',
+    ])->assertStatus(422)
+    ->assertJsonValidationErrors(['end_date_time']);
+});
