@@ -84,3 +84,37 @@ it('filters the appointments by member', function () {
         ->assertJsonCount(1)
         ->assertJsonPath('0.id', $appointmentWithMember->id);
 });
+
+it('filters the appointments by date range', function ()
+{
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
+    Appointment::factory()->create([
+        'calendar_id' => $calendar->id,
+        'start_date_time' => '2026-12-01 10:00:00',
+        'end_date_time' => '2026-12-01 11:00:00',
+    ]);
+    $appointmentWithinRange = Appointment::factory()->create([
+        'calendar_id' => $calendar->id,
+        'start_date_time' => '2026-12-10 10:00:00',
+        'end_date_time' => '2026-12-10 11:00:00',
+    ]);
+    Appointment::factory()->create([
+        'calendar_id' => $calendar->id,
+        'start_date_time' => '2026-12-20 10:00:00',
+        'end_date_time' => '2026-12-20 11:00:00',
+    ]);
+
+    Passport::actingAs($user);
+    
+    $query = http_build_query([
+        'calendar_id' => $calendar->id,
+        'start' => '2026-12-05',
+        'end' => '2026-12-15',
+    ]);
+
+    $this->getJson('/api/appointments?' . $query)
+        ->assertStatus(200)
+        ->assertJsonCount(1)
+        ->assertJsonPath('0.id', $appointmentWithinRange->id);
+});
