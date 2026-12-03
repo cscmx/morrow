@@ -51,6 +51,8 @@ class AppointmentController extends Controller
         $validatedData = $request->validate([
             'calendar_id' => ['required', 'exists:calendars,id'],
             'member_id' => ['sometimes', 'exists:members,id'],
+            'start'=> ['sometimes', 'date_format:Y-m-d'],
+            'end' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:start']
         ]);
         $calendar = Calendar::find($validatedData['calendar_id']);
         Gate::authorize('view', $calendar);
@@ -62,6 +64,18 @@ class AppointmentController extends Controller
             {
                 $subQuery->where('members.id', $request->member_id);
             });
+        }
+
+        if ($request->filled('start'))
+        {
+            $start = Carbon::parse($request->start)->startOfDay();
+            $query->where('start_date_time', '>=', $start);
+        }
+
+        if($request->filled('end'))
+        {
+            $end = Carbon::parse($request->end)->endOfDay();
+            $query->where('end_date_time', '<=', $end);
         }
 
         return response()->json($query->orderBy('start_date_time')->get());
