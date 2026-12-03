@@ -57,6 +57,12 @@ class MemberController extends Controller
     public function destroy(Member $member)
     {
         Gate::authorize('delete', $member);
+
+        if ($member->appointments()->exists()) 
+        {
+            return response()->json(['message' => 'This member has appointments and cannot be deleted.'],409);
+        }
+        
         $member->delete();
         return response()->noContent();
     }
