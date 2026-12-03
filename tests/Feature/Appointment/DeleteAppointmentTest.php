@@ -19,3 +19,14 @@ it('returns 403 when a user intents to delete an appointment of the calendar of 
 
     $this->deleteJson('/api/appointments/'.$appointment->id)->assertStatus(403);
 });
+
+it('returns 204 when the owner deletes an appointment', function () 
+{
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
+    $appointment = Appointment::factory()->create(['calendar_id' => $calendar->id]);
+    Passport::actingAs($user);
+
+    $this->deleteJson('/api/appointments/'.$appointment->id)->assertStatus(204);
+    $this->assertDatabaseMissing('appointments', ['id' => $appointment->id]);
+});
