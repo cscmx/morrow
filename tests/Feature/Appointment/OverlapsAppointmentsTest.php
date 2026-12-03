@@ -83,3 +83,25 @@ it('returns the appointments that are less than one hour apart from the new appo
         ->assertJsonCount(1)
         ->assertJsonPath('0.id', $existingAppointment->id);
 });
+
+it('does not return an appointment that is exactly one hour apart', function () 
+{
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
+    Appointment::factory()->create([
+        'calendar_id' => $calendar->id,
+        'start_date_time' => '2026-12-01 10:00:00',
+        'end_date_time' => '2026-12-01 11:00:00',
+    ]);
+    Passport::actingAs($user);
+
+    $oneHourApartQuery = http_build_query([
+        'calendar_id' => $calendar->id,
+        'start_date_time' => '2026-12-01 12:00:00',
+        'end_date_time' => '2026-12-01 12:30:00',
+    ]);
+
+    $this->getJson('/api/appointments/overlaps?'.$oneHourApartQuery)
+        ->assertStatus(200)
+        ->assertJsonCount(0);
+});
