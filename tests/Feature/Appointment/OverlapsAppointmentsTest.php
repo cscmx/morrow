@@ -105,3 +105,26 @@ it('does not return an appointment that is exactly one hour apart', function ()
         ->assertStatus(200)
         ->assertJsonCount(0);
 });
+
+it('does not return the appointments of another calendar', function () 
+{
+    $user = User::factory()->create();
+    $myCalendar = Calendar::factory()->create(['user_id' => $user->id]);
+    $otherCalendar = Calendar::factory()->create(['user_id' => $user->id]);
+    Appointment::factory()->create([
+        'calendar_id' => $otherCalendar->id,
+        'start_date_time' => '2026-12-01 10:00:00',
+        'end_date_time' => '2026-12-01 11:00:00',
+    ]);
+    Passport::actingAs($user);
+
+    $myCalendarQuery = http_build_query([
+        'calendar_id' => $myCalendar->id,
+        'start_date_time' => '2026-12-01 10:00:00',
+        'end_date_time' => '2026-12-01 11:00:00',
+    ]);
+
+    $this->getJson('/api/appointments/overlaps?'.$myCalendarQuery)
+        ->assertStatus(200)
+        ->assertJsonCount(0);
+});
