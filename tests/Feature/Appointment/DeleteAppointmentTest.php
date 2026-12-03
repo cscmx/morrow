@@ -30,3 +30,11 @@ it('returns 204 when the owner deletes an appointment', function ()
     $this->deleteJson('/api/appointments/'.$appointment->id)->assertStatus(204);
     $this->assertDatabaseMissing('appointments', ['id' => $appointment->id]);
 });
+
+it('returns 404 when deleting an appointment that does not exist', function () 
+{
+    $user = User::factory()->create();
+    Passport::actingAs($user);
+
+    $this->deleteJson('/api/appointments/9999')->assertStatus(404);
+});
