@@ -152,6 +152,7 @@ class AppointmentController extends Controller
     public function destroy(Appointment $appointment)
     {
         Gate::authorize('delete', $appointment);
+        $appointment->delete();
         return response()->noContent();
     }
 }

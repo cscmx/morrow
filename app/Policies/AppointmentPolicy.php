@@ -46,7 +46,7 @@ class AppointmentPolicy
      */
     public function delete(User $user, Appointment $appointment): bool
     {
-        return false;
+        return $appointment->calendar->canAccess($user);
     }
 
     /**
