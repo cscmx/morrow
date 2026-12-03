@@ -38,5 +38,7 @@ Route::middleware('auth:api')->group(function()
     Route::get('/appointments/next', [AppointmentController::class, 'next']);
     Route::get('/appointments/{appointment}', [AppointmentController::class, 'show']);
     Route::put('/appointments/{appointment}', [AppointmentController::class, 'update']);
+    Route::delete('/appointments/{appointment}', [AppointmentController::class, 'destroy']);
+
 });
 

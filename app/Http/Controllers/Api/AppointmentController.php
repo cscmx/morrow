@@ -149,4 +149,10 @@ class AppointmentController extends Controller
         return response()->json(['appointment' => $appointment]);
     }
 
+    public function destroy(Appointment $appointment)
+    {
+        Gate::authorize('delete', $appointment);
+        $appointment->delete();
+        return response()->noContent();
+    }
 }
