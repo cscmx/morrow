@@ -106,7 +106,7 @@ it('filters the appointments by date range', function ()
     ]);
 
     Passport::actingAs($user);
-    
+
     $query = http_build_query([
         'calendar_id' => $calendar->id,
         'start' => '2026-12-05',
@@ -117,4 +117,27 @@ it('filters the appointments by date range', function ()
         ->assertStatus(200)
         ->assertJsonCount(1)
         ->assertJsonPath('0.id', $appointmentWithinRange->id);
+});
+
+it('includes the appointments of the last day of the range', function ()
+{
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()->create(['user_id' => $user->id]);
+    $lastDayAppointment = Appointment::factory()->create([
+        'calendar_id' => $calendar->id,
+        'start_date_time' => '2026-12-15 23:00:00',
+        'end_date_time' => '2026-12-15 23:30:00',
+    ]);
+    Passport::actingAs($user);
+
+    $query = http_build_query([
+        'calendar_id' => $calendar->id,
+        'start' => '2026-12-15',
+        'end' => '2026-12-15',
+    ]);
+
+    $this->getJson('/api/appointments?' . $query)
+        ->assertStatus(200)
+        ->assertJsonCount(1)
+        ->assertJsonPath('0.id', $lastDayAppointment->id);
 });
