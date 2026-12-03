@@ -149,4 +149,8 @@ class AppointmentController extends Controller
         return response()->json(['appointment' => $appointment]);
     }
 
+    public function destroy(Appointment $appointment)
+    {
+        return response()->noContent();
+    }
 }
