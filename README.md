@@ -47,11 +47,15 @@ php artisan serve
 | `php artisan passport:client --personal` | Creates the personal access client Passport needs to issue tokens (once per database) |
 | `php artisan serve` | Starts the API at `http://127.0.0.1:8000` |
 
-**Default admin account** (created by the seeder, for local development only):
+**Seed accounts** (created by the seeders, for local development):
 
-| Email | Password |
-|---|---|
-| `admin@example.com` | `password123` |
+| Email | Password | Notes |
+|---|---|---|
+| `admin@example.com` | `password123` | Admin |
+| `test@example.com` | `password123` | Test user |
+| `ana@example.com` | `password123` | Owner of a calendar with members and appointments (local only) |
+| `mateo@example.com` | `password123` | Second user for testing permissions (local only) |
+
 
 ## Authentication
 
@@ -82,7 +86,7 @@ The response contains `user` and `token`.
 | Members | Anyone with access to the calendar the member belongs to |
 | Appointments | Anyone with access to the calendar the appointment belongs to |
 
-Access to a calendar is decided in one place, `Calendar::canAccess()`. Today only the owner has access.
+All calendar access goes through Calendar::canAccess(). Right now only the owner can access it.
 
 ## Endpoints
 
@@ -174,7 +178,11 @@ The names `start` and `end` are the ones FullCalendar sends.
 
 `GET /api/appointments/overlaps?calendar_id=1&start_date_time=2026-12-01 10:30:00&end_date_time=2026-12-01 11:30:00`
 
-Returns the appointments of the calendar that overlap the proposed time **or are less than one hour away from it**. An appointment exactly one hour apart does not collide. If `end_date_time` is missing, 30 minutes are assumed. `appointment_id` is accepted but not used yet (see limitations). This endpoint only warns: creating an overlapping appointment is always allowed.
+Returns the appointments of the calendar that overlap the proposed time **or are less than one hour away from it**. 
+An appointment exactly one hour apart does not collide. 
+If `end_date_time` is missing, 30 minutes are assumed. 
+`appointment_id`is accepted but not used yet (see limitations). 
+This endpoint only warns: creating an overlapping appointment is always allowed.
 
 **Next appointment**
 
@@ -198,8 +206,15 @@ Returns the appointments of the calendar that overlap the proposed time **or are
 ```bash
 php artisan test
 ```
+Tests are Pest feature tests that run against an in-memory SQLite database, so your MySQL data is never touched. 
 
-Tests are Pest feature tests that run against an in-memory SQLite database, so they do not touch your MySQL data. Each endpoint is covered for authentication (401), permissions (403), the successful case with the database state, validation (422) and missing resources (404). The overlap rules (margin of one hour and its boundary) and the next appointment have their own tests.
+| Case | Status |
+|---|---|
+| No token | 401 |
+| Wrong user | 403 |
+| Success | 200, 201 or 204 |
+| Validation errors | 422 |
+| Missing resources | 404 |
 
 ## Postman documentation
 
@@ -208,7 +223,9 @@ The collection and the environment are in `docs/postman/`:
 - `Morrow_API.postman_collection.json`
 - `Morrow_local.postman_environment.json`
 
-Import both into Postman and select the `Morrow local` environment. The `Login` request has a post-response script that stores the token in the `token` variable, so after logging in the rest of the requests are authenticated automatically. Every endpoint has a description and saved example responses.
+Import both into Postman and select the `Morrow local` environment. 
+The `Login` request has a post-response script that stores the token in the `token` variable, so after logging in the rest of the requests are authenticated automatically. 
+Every endpoint has a description and saved example responses.
 
 
 ## Development workflow
@@ -218,19 +235,12 @@ Import both into Postman and select the `Morrow local` environment. The `Login` 
 - Commit prefixes: `feat`, `fix`, `test`, `docs`, `refactor`, `chore`.
 
 
-## Known limitations and future work
+## Future work
 
-Honest notes on what is not finished yet:
-
-- Calendar sharing and invitations are not implemented: only the owner has access to a calendar. `Calendar::canAccess()` is the single place to extend.
-- Responses are not wrapped consistently: lists and single resources are returned as they are, while created and updated resources use a key (`user`, `calendar`, `member`, `appointment`). API Resources would unify this.
-- Validation lives in the controllers. Form Requests would shorten them.
-- Lists are not paginated.
+- Calendar sharing and invitations are not implemented: only the owner has access to a calendar.
 - Registration does not ask for a password confirmation or a password strength rule.
-- Notifying the calendar owner when someone else edits or deletes an appointment is not implemented.
-- Appointment_id is accepted by the overlaps endpoint but not used yet to exclude the appointment being edited.
-- The overlaps margin is a fixed 60 minutes. Making it configurable (or shorter, after a UX review) is a pending improvement.
-- is_highlighted is stored and returned, but there is no filter to list only highlighted appointments.
+- When editing an appointment and checking overlaps it returns the appointment itself (as a collision). `appointment_id` is not used yet to leave it out.
+- `is_highlighted` is stored but there is not filter for it yet. Filtering by highlight is planned for the front end.
 
 ## Author
 
