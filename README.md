@@ -38,83 +38,108 @@ php artisan passport:keys
 php artisan passport:client --personal
 php artisan serve
 ```
-Command	What it does
-php artisan migrate --seed	Creates the tables, the roles (admin and user) and the seed users
-php artisan passport:keys	Generates the keys Passport uses to sign tokens. If it says the keys already exist, skip it
-php artisan passport:client --personal	Creates the personal access client Passport needs to issue tokens (once per database)
-php artisan serve	Starts the API at http://127.0.0.1:8000
-Seed accounts (created by the seeder, for local development only):
 
-Email	Password	Role / purpose
-admin@example.com	password123	Admin
-ana@example.com	password123	User (calendar owner)
-mateo@example.com	password123	User (used to test cross-user access)
-test@example.com	password123	User (generic tests)
-Authentication
-Every endpoint except register and login requires a token. Send these headers in every request:
 
-```text
+| Command | What it does |
+|---|---|
+| `php artisan migrate --seed` | Creates the tables, the roles (`admin` and `user`) and the seed users |
+| `php artisan passport:keys` | Generates the keys Passport uses to sign tokens. If it says the keys already exist, skip it |
+| `php artisan passport:client --personal` | Creates the personal access client Passport needs to issue tokens (once per database) |
+| `php artisan serve` | Starts the API at `http://127.0.0.1:8000` |
+
+**Default admin account** (created by the seeder, for local development only):
+
+| Email | Password |
+|---|---|
+| `admin@example.com` | `password123` |
+
+## Authentication
+
+Every endpoint except `register` and `login` requires a token. Send these headers in every request:
+
+```
 Accept: application/json
 Authorization: Bearer YOUR_TOKEN
 ```
-Accept: application/json is required so that errors are returned as JSON.
+
+`Accept: application/json` is required so that errors are returned as JSON.
 
 ```bash
 # Log in and get a token
 curl -X POST http://127.0.0.1:8000/api/login \
   -H "Accept: application/json" -H "Content-Type: application/json" \
   -d '{"email":"admin@example.com","password":"password123"}'
-  ```
-The response contains user and token.
+```
 
-Access rules
-Resource	Who can do what
-Users	Admins can list and create users and manage any user. A normal user can only see, update and delete their own account
-Calendars	Only the owner. Each user sees only their own calendars, also admins
-Members	Anyone with access to the calendar the member belongs to
-Appointments	Anyone with access to the calendar the appointment belongs to
-Access to a calendar is decided in one place, Calendar::canAccess(). Today only the owner has access.
+The response contains `user` and `token`.
 
-Endpoints
-All paths start with /api. Update endpoints use PUT.
+## Access rules
 
-Auth
-Method	Endpoint	Access	Description
-POST	/register	Public	Create an account and get a token
-POST	/login	Public	Log in and get a token
-POST	/logout	Authenticated	Revoke the token used in the request
-Users
-Method	Endpoint	Access	Description
-GET	/users	Admin	List users
-POST	/users	Admin	Create a user (gets the user role)
-GET	/users/{id}	Admin or the user	Show a user
-PUT	/users/{id}	Admin or the user	Update a user
-DELETE	/users/{id}	Admin or the user	Delete a user
-Calendars
-Method	Endpoint	Access	Description
-POST	/calendars	Authenticated	Create a calendar (the owner is the authenticated user)
-GET	/calendars	Authenticated	List your calendars
-GET	/calendars/{id}	Owner	Show a calendar
-PUT	/calendars/{id}	Owner	Update a calendar
-DELETE	/calendars/{id}	Owner	Delete a calendar
-Members
-Method	Endpoint	Access	Description
-POST	/members	Calendar access	Create a member (calendar_id in the body)
-GET	/members?calendar_id=	Calendar access	List the members of a calendar
-PUT	/members/{id}	Calendar access	Update a member
-DELETE	/members/{id}	Calendar access	Delete a member. Returns 409 if the member has appointments
+| Resource | Who can do what |
+|---|---|
+| Users | Admins can list and create users and manage any user. A normal user can only see, update and delete their own account |
+| Calendars | Only the owner. Each user sees only their own calendars, also admins |
+| Members | Anyone with access to the calendar the member belongs to |
+| Appointments | Anyone with access to the calendar the appointment belongs to |
+
+Access to a calendar is decided in one place, `Calendar::canAccess()`. Today only the owner has access.
+
+## Endpoints
+
+All paths start with `/api`. Update endpoints use `PUT`.
+
+### Auth
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/register` | Public | Create an account and get a token |
+| POST | `/login` | Public | Log in and get a token |
+| POST | `/logout` | Authenticated | Revoke the token used in the request |
+
+### Users
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/users` | Admin | List users |
+| POST | `/users` | Admin | Create a user (gets the `user` role) |
+| GET | `/users/{id}` | Admin or the user | Show a user |
+| PUT | `/users/{id}` | Admin or the user | Update a user |
+| DELETE | `/users/{id}` | Admin or the user | Delete a user |
+
+### Calendars
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/calendars` | Authenticated | Create a calendar (the owner is the authenticated user) |
+| GET | `/calendars` | Authenticated | List your calendars |
+| GET | `/calendars/{id}` | Owner | Show a calendar |
+| PUT | `/calendars/{id}` | Owner | Update a calendar |
+| DELETE | `/calendars/{id}` | Owner | Delete a calendar |
+
+### Members
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/members` | Calendar access | Create a member (`calendar_id` in the body) |
+| GET | `/members?calendar_id=` | Calendar access | List the members of a calendar |
+| PUT | `/members/{id}` | Calendar access | Update a member |
+| DELETE | `/members/{id}` | Calendar access | Delete a member. Returns `409` if the member has appointments |
+
 A member can have no date of birth (a pet, the household).
 
-Appointments
-Method	Endpoint	Access	Description
-POST	/appointments	Calendar access	Create an appointment (calendar_id in the body)
-GET	/appointments?calendar_id=	Calendar access	List the appointments of a calendar, ordered by start date
-GET	/appointments/overlaps	Calendar access	Appointments that collide with a proposed time
-GET	/appointments/next?calendar_id=	Calendar access	The next upcoming appointment
-GET	/appointments/{id}	Calendar access	Show an appointment with its members
-PUT	/appointments/{id}	Calendar access	Update an appointment
-DELETE	/appointments/{id}	Calendar access	Delete an appointment
-Create an appointment
+### Appointments
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/appointments` | Calendar access | Create an appointment (`calendar_id` in the body) |
+| GET | `/appointments?calendar_id=` | Calendar access | List the appointments of a calendar, ordered by start date |
+| GET | `/appointments/overlaps` | Calendar access | Appointments that collide with a proposed time |
+| GET | `/appointments/next?calendar_id=` | Calendar access | The next upcoming appointment |
+| GET | `/appointments/{id}` | Calendar access | Show an appointment with its members |
+| PUT | `/appointments/{id}` | Calendar access | Update an appointment |
+| DELETE | `/appointments/{id}` | Calendar access | Delete an appointment |
+
+**Create an appointment**
 
 ```json
 {
@@ -127,81 +152,89 @@ Create an appointment
     "member_ids": [1, 2]
 }
 ```
-Only calendar_id, title and start_date_time are required.
 
-If end_date_time is not sent, the appointment lasts 30 minutes.
+Only `calendar_id`, `title` and `start_date_time` are required.
 
-member_ids must be members of the same calendar. On update, a member_ids list replaces the current members.
+- If `end_date_time` is not sent, the appointment lasts **30 minutes**.
+- `member_ids` must be members of the same calendar. On update, a `member_ids` list replaces the current members.
+- Dates are stored in UTC and returned in ISO 8601.
+- An appointment has no status: deleting it cancels it.
 
-Dates are stored in UTC and returned in ISO 8601.
+**List filters** (all optional, they can be combined):
 
-An appointment has no status: deleting it cancels it.
+| Parameter | Description |
+|---|---|
+| `member_id` | Only appointments with this member |
+| `start` | Appointments starting on or after this day |
+| `end` | Appointments starting on or before this day (the whole day is included) |
 
-List filters (all optional, they can be combined):
+The names `start` and `end` are the ones FullCalendar sends.
 
-Parameter	Description
-member_id	Only appointments with this member
-start	Appointments starting on or after this day
-end	Appointments starting on or before this day (the whole day is included)
-The names start and end are the ones FullCalendar sends.
+**Overlaps**
 
-Overlaps
+`GET /api/appointments/overlaps?calendar_id=1&start_date_time=2026-12-01 10:30:00&end_date_time=2026-12-01 11:30:00`
 
-GET /api/appointments/overlaps?calendar_id=1&start_date_time=2026-12-01 10:30:00&end_date_time=2026-12-01 11:30:00
+Returns the appointments of the calendar that overlap the proposed time **or are less than one hour away from it**. An appointment exactly one hour apart does not collide. If `end_date_time` is missing, 30 minutes are assumed. `appointment_id` is accepted but not used yet (see limitations). This endpoint only warns: creating an overlapping appointment is always allowed.
 
-Returns the appointments of the calendar that overlap the proposed time or are less than one hour away from it. An appointment exactly one hour apart does not collide. If end_date_time is missing, 30 minutes are assumed. appointment_id is accepted but not used yet (see limitations). This endpoint only warns: creating an overlapping appointment is always allowed.
+**Next appointment**
 
-Next appointment
+`GET /api/appointments/next?calendar_id=1` returns `{"appointment": {...}}`, or `{"appointment": null}` if there are no upcoming appointments.
 
-GET /api/appointments/next?calendar_id=1 returns {"appointment": {...}}, or {"appointment": null} if there are no upcoming appointments.
+## Response codes
 
-Response codes
-Code	Meaning
-200	OK
-201	Created
-204	Deleted (no body)
-401	Missing or invalid token
-403	Authenticated, but not allowed to do this
-404	The resource does not exist
-409	Conflict (a member with appointments cannot be deleted)
-422	Validation error. The body has message and errors per field
-Testing
+| Code | Meaning |
+|---|---|
+| 200 | OK |
+| 201 | Created |
+| 204 | Deleted (no body) |
+| 401 | Missing or invalid token |
+| 403 | Authenticated, but not allowed to do this |
+| 404 | The resource does not exist |
+| 409 | Conflict (a member with appointments cannot be deleted) |
+| 422 | Validation error. The body has `message` and `errors` per field |
+
+## Testing
+
 ```bash
 php artisan test
 ```
+
 Tests are Pest feature tests that run against an in-memory SQLite database, so they do not touch your MySQL data. Each endpoint is covered for authentication (401), permissions (403), the successful case with the database state, validation (422) and missing resources (404). The overlap rules (margin of one hour and its boundary) and the next appointment have their own tests.
 
-Postman documentation
-The collection and the environment are in docs/postman/:
+## Postman documentation
 
-Morrow_API.postman_collection.json
+The collection and the environment are in `docs/postman/`:
 
-Morrow_local.postman_environment.json
+- `Morrow_API.postman_collection.json`
+- `Morrow_local.postman_environment.json`
 
-Import both into Postman and select the Morrow local environment. The Login request has a post-response script that stores the token in the token variable, so after logging in the rest of the requests are authenticated automatically. Every endpoint has a description and saved example responses.
+Import both into Postman and select the `Morrow local` environment. The `Login` request has a post-response script that stores the token in the `token` variable, so after logging in the rest of the requests are authenticated automatically. Every endpoint has a description and saved example responses.
 
-Development workflow
-One branch per endpoint (feature/verb-resource) and a pull request into dev.
 
-TDD: a failing test first (red), then the minimum code to pass it (green), with a commit for each step.
+## Development workflow
 
-Commit prefixes: feat, fix, test, docs, refactor, chore.
+- One branch per endpoint (`feature/verb-resource`) and a pull request into `dev`.
+- TDD: a failing test first (red), then the minimum code to pass it (green), with a commit for each step.
+- Commit prefixes: `feat`, `fix`, `test`, `docs`, `refactor`, `chore`.
 
-Known limitations and future work
-Calendar sharing and invitations are not implemented: only the owner has access to a calendar. Calendar::canAccess() is the single place to extend.
 
-Responses are not wrapped consistently: lists and single resources are returned as they are, while created and updated resources use a key (user, calendar, member, appointment). API Resources would unify this.
+## Known limitations and future work
 
-Validation lives in the controllers. Form Requests would shorten them.
+Honest notes on what is not finished yet:
 
-Lists are not paginated.
+- Calendar sharing and invitations are not implemented: only the owner has access to a calendar. `Calendar::canAccess()` is the single place to extend.
+- Responses are not wrapped consistently: lists and single resources are returned as they are, while created and updated resources use a key (`user`, `calendar`, `member`, `appointment`). API Resources would unify this.
+- Validation lives in the controllers. Form Requests would shorten them.
+- Lists are not paginated.
+- Registration does not ask for a password confirmation or a password strength rule.
+- Notifying the calendar owner when someone else edits or deletes an appointment is not implemented.
+- Appointment_id is accepted by the overlaps endpoint but not used yet to exclude the appointment being edited.
+- The overlaps margin is a fixed 60 minutes. Making it configurable (or shorter, after a UX review) is a pending improvement.
+- is_highlighted is stored and returned, but there is no filter to list only highlighted appointments.
 
-Registration does not ask for a password confirmation or a password strength rule.
+## Author
 
-Notifying the calendar owner when someone else edits or deletes an appointment is not implemented.
+**CAROLINA SAINZ**
 
-appointment_id is accepted by the overlaps endpoint but not used yet to exclude the appointment being edited.
-
-The overlaps margin is a fixed 60 minutes. Making it configurable (or shorter, after a UX review) is a pending improvement.
-
-is_highlighted is stored and returned, but there is no filter to list only highlighted appointments.
+- Repository: [github.com/cscmx/morrow](https://github.com/cscmx/morrow.git)
+- Contact: https://www.linkedin.com/in/carolinasainz/
