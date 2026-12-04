@@ -1,58 +1,207 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Morrow API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API for a shared personal calendar. Users create calendars, add members (people, pets or the household) and schedule appointments with filters and overlap detection.
 
-## About Laravel
+Built with **Laravel 13**, **PHP 8.4**, **MySQL**, **Laravel Passport** (token authentication), **Spatie Laravel Permission** (roles) and **Pest** (tests, written with TDD).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Token authentication with Laravel Passport (register, login, logout).
+- Two roles: `admin` and `user`. Admins manage users; every new account gets the `user` role.
+- **Calendars**: each user owns their calendars.
+- **Members**: people, pets or the household that appointments are for. They belong to a calendar.
+- **Appointments**: belong to a calendar, can be assigned to members, and can be filtered by member and by date range.
+- **Overlap detection**: ask the API whether a proposed time collides with other appointments (it only warns, it never blocks).
+- **Next appointment**: the next upcoming appointment of a calendar.
+- Full test suite (Pest feature tests) and a documented Postman collection.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Requirements
 
-## Learning Laravel
+- PHP 8.4 with the `pdo_mysql` and `pdo_sqlite` extensions
+- Composer
+- MySQL 8+
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/cscmx/morrow.git
+cd morrow
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
+Create an empty MySQL database called morrow and check the database settings in .env (DB_DATABASE, DB_USERNAME, DB_PASSWORD). Then:
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+```bash
+php artisan migrate --seed
+php artisan passport:keys
+php artisan passport:client --personal
+php artisan serve
+```
+Command	What it does
+php artisan migrate --seed	Creates the tables, the roles (admin and user) and the seed users
+php artisan passport:keys	Generates the keys Passport uses to sign tokens. If it says the keys already exist, skip it
+php artisan passport:client --personal	Creates the personal access client Passport needs to issue tokens (once per database)
+php artisan serve	Starts the API at http://127.0.0.1:8000
+Seed accounts (created by the seeder, for local development only):
 
-## Contributing
+Email	Password	Role / purpose
+admin@example.com	password123	Admin
+ana@example.com	password123	User (calendar owner)
+mateo@example.com	password123	User (used to test cross-user access)
+test@example.com	password123	User (generic tests)
+Authentication
+Every endpoint except register and login requires a token. Send these headers in every request:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```text
+Accept: application/json
+Authorization: Bearer YOUR_TOKEN
+```
+Accept: application/json is required so that errors are returned as JSON.
 
-## Code of Conduct
+```bash
+# Log in and get a token
+curl -X POST http://127.0.0.1:8000/api/login \
+  -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"password123"}'
+  ```
+The response contains user and token.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Access rules
+Resource	Who can do what
+Users	Admins can list and create users and manage any user. A normal user can only see, update and delete their own account
+Calendars	Only the owner. Each user sees only their own calendars, also admins
+Members	Anyone with access to the calendar the member belongs to
+Appointments	Anyone with access to the calendar the appointment belongs to
+Access to a calendar is decided in one place, Calendar::canAccess(). Today only the owner has access.
 
-## Security Vulnerabilities
+Endpoints
+All paths start with /api. Update endpoints use PUT.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Auth
+Method	Endpoint	Access	Description
+POST	/register	Public	Create an account and get a token
+POST	/login	Public	Log in and get a token
+POST	/logout	Authenticated	Revoke the token used in the request
+Users
+Method	Endpoint	Access	Description
+GET	/users	Admin	List users
+POST	/users	Admin	Create a user (gets the user role)
+GET	/users/{id}	Admin or the user	Show a user
+PUT	/users/{id}	Admin or the user	Update a user
+DELETE	/users/{id}	Admin or the user	Delete a user
+Calendars
+Method	Endpoint	Access	Description
+POST	/calendars	Authenticated	Create a calendar (the owner is the authenticated user)
+GET	/calendars	Authenticated	List your calendars
+GET	/calendars/{id}	Owner	Show a calendar
+PUT	/calendars/{id}	Owner	Update a calendar
+DELETE	/calendars/{id}	Owner	Delete a calendar
+Members
+Method	Endpoint	Access	Description
+POST	/members	Calendar access	Create a member (calendar_id in the body)
+GET	/members?calendar_id=	Calendar access	List the members of a calendar
+PUT	/members/{id}	Calendar access	Update a member
+DELETE	/members/{id}	Calendar access	Delete a member. Returns 409 if the member has appointments
+A member can have no date of birth (a pet, the household).
 
-## License
+Appointments
+Method	Endpoint	Access	Description
+POST	/appointments	Calendar access	Create an appointment (calendar_id in the body)
+GET	/appointments?calendar_id=	Calendar access	List the appointments of a calendar, ordered by start date
+GET	/appointments/overlaps	Calendar access	Appointments that collide with a proposed time
+GET	/appointments/next?calendar_id=	Calendar access	The next upcoming appointment
+GET	/appointments/{id}	Calendar access	Show an appointment with its members
+PUT	/appointments/{id}	Calendar access	Update an appointment
+DELETE	/appointments/{id}	Calendar access	Delete an appointment
+Create an appointment
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```json
+{
+    "calendar_id": 1,
+    "title": "Dentist",
+    "description": "Check-up",
+    "start_date_time": "2026-12-01 10:00:00",
+    "end_date_time": "2026-12-01 11:00:00",
+    "is_highlighted": true,
+    "member_ids": [1, 2]
+}
+```
+Only calendar_id, title and start_date_time are required.
+
+If end_date_time is not sent, the appointment lasts 30 minutes.
+
+member_ids must be members of the same calendar. On update, a member_ids list replaces the current members.
+
+Dates are stored in UTC and returned in ISO 8601.
+
+An appointment has no status: deleting it cancels it.
+
+List filters (all optional, they can be combined):
+
+Parameter	Description
+member_id	Only appointments with this member
+start	Appointments starting on or after this day
+end	Appointments starting on or before this day (the whole day is included)
+The names start and end are the ones FullCalendar sends.
+
+Overlaps
+
+GET /api/appointments/overlaps?calendar_id=1&start_date_time=2026-12-01 10:30:00&end_date_time=2026-12-01 11:30:00
+
+Returns the appointments of the calendar that overlap the proposed time or are less than one hour away from it. An appointment exactly one hour apart does not collide. If end_date_time is missing, 30 minutes are assumed. appointment_id is accepted but not used yet (see limitations). This endpoint only warns: creating an overlapping appointment is always allowed.
+
+Next appointment
+
+GET /api/appointments/next?calendar_id=1 returns {"appointment": {...}}, or {"appointment": null} if there are no upcoming appointments.
+
+Response codes
+Code	Meaning
+200	OK
+201	Created
+204	Deleted (no body)
+401	Missing or invalid token
+403	Authenticated, but not allowed to do this
+404	The resource does not exist
+409	Conflict (a member with appointments cannot be deleted)
+422	Validation error. The body has message and errors per field
+Testing
+```bash
+php artisan test
+```
+Tests are Pest feature tests that run against an in-memory SQLite database, so they do not touch your MySQL data. Each endpoint is covered for authentication (401), permissions (403), the successful case with the database state, validation (422) and missing resources (404). The overlap rules (margin of one hour and its boundary) and the next appointment have their own tests.
+
+Postman documentation
+The collection and the environment are in docs/postman/:
+
+Morrow_API.postman_collection.json
+
+Morrow_local.postman_environment.json
+
+Import both into Postman and select the Morrow local environment. The Login request has a post-response script that stores the token in the token variable, so after logging in the rest of the requests are authenticated automatically. Every endpoint has a description and saved example responses.
+
+Development workflow
+One branch per endpoint (feature/verb-resource) and a pull request into dev.
+
+TDD: a failing test first (red), then the minimum code to pass it (green), with a commit for each step.
+
+Commit prefixes: feat, fix, test, docs, refactor, chore.
+
+Known limitations and future work
+Calendar sharing and invitations are not implemented: only the owner has access to a calendar. Calendar::canAccess() is the single place to extend.
+
+Responses are not wrapped consistently: lists and single resources are returned as they are, while created and updated resources use a key (user, calendar, member, appointment). API Resources would unify this.
+
+Validation lives in the controllers. Form Requests would shorten them.
+
+Lists are not paginated.
+
+Registration does not ask for a password confirmation or a password strength rule.
+
+Notifying the calendar owner when someone else edits or deletes an appointment is not implemented.
+
+appointment_id is accepted by the overlaps endpoint but not used yet to exclude the appointment being edited.
+
+The overlaps margin is a fixed 60 minutes. Making it configurable (or shorter, after a UX review) is a pending improvement.
+
+is_highlighted is stored and returned, but there is no filter to list only highlighted appointments.
