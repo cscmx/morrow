@@ -54,7 +54,7 @@ php artisan serve
 | `php artisan migrate --seed` | Creates the tables, the roles (`admin` and `user`) and the seed users |
 | `php artisan passport:keys` | Generates the keys Passport uses to sign tokens. If it says the keys already exist, skip it |
 | `php artisan passport:client --personal --name="Morrow Calendar" --provider=users` | Creates the personal access client Passport needs to issue tokens (once per database). Without the options, it asks for a name (type any) and a user provider (type `users`) |
-| `php artisan serve` | Starts the API at `http://127.0.0.1:8000` Press Ctrl+C to stop it |
+| `php artisan serve` | Starts the API at `http://127.0.0.1:8000`. Press Ctrl+C to stop it |
 
 
 **Seed accounts** (created by the seeders, for local development):
@@ -62,8 +62,7 @@ php artisan serve
 | Email | Password | Notes |
 |---|---|---|
 | `admin@example.com` | `password123` | Admin |
-| `test@example.com` | `password123` | Test user |
-| `ana@example.com` | `password123` | Owner of a calendar with members and appointments (local only) |
+| `ana@example.com` | `password123` | User and owner of a calendar with members and appointments (local only) |
 | `mateo@example.com` | `password123` | Second user for testing permissions (local only) |
 
 
@@ -193,6 +192,21 @@ An appointment exactly one hour apart does not collide.
 If `end_date_time` is missing, 30 minutes are assumed. 
 `appointment_id` is accepted but not used yet (see limitations). 
 This endpoint only warns: creating an overlapping appointment is always allowed.
+
+**Example with the seed data**
+
+The seeder creates two overlapping appointments on 18 December 2026:
+
+- `Dentist`: 12:00 – 13:00
+- `School meeting`: 11:30 – 12:30
+
+Log in as `ana@example.com`, she is the owner of calendar 1.
+
+To see the overlap detection, open Postman, choose the **GET** method and use this URL (token from login is needed):
+
+`GET /api/appointments/overlaps?calendar_id=1&start_date_time=2026-12-18 11:45:00&end_date_time=2026-12-18 12:15:00`
+
+It returns both appointments.
 
 **Next appointment**
 
