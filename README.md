@@ -30,22 +30,32 @@ composer install
 cp .env.example .env
 php artisan key:generate
 ```
-Create an empty MySQL database called morrow and check the database settings in .env (DB_DATABASE, DB_USERNAME, DB_PASSWORD). Then:
+Create an empty MySQL database called `morrow`. For example, from the terminal:
+
+```bash
+mysql -u root -p -e "CREATE DATABASE morrow;"
+```
+(Use your own MySQL user instead of `root`. If it has no password, remove `-p`.)
+
+Then open `.env` and set `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` to match your MySQL. 
+If `DB_PASSWORD` is empty you will get `Access denied for user 'root'@'localhost' (using password: NO)`. 
+After that:
 
 ```bash
 php artisan migrate --seed
 php artisan passport:keys
-php artisan passport:client --personal
+php artisan passport:client --personal --name="Morrow Calendar" --provider=users
 php artisan serve
 ```
-
+`php artisan serve` keeps running in that terminal. Open a new terminal to run other commands, such as `php artisan test`.
 
 | Command | What it does |
 |---|---|
 | `php artisan migrate --seed` | Creates the tables, the roles (`admin` and `user`) and the seed users |
 | `php artisan passport:keys` | Generates the keys Passport uses to sign tokens. If it says the keys already exist, skip it |
-| `php artisan passport:client --personal` | Creates the personal access client Passport needs to issue tokens (once per database) |
-| `php artisan serve` | Starts the API at `http://127.0.0.1:8000` |
+| `php artisan passport:client --personal --name="Morrow Calendar" --provider=users` | Creates the personal access client Passport needs to issue tokens (once per database). Without the options, it asks for a name (type any) and a user provider (type `users`) |
+| `php artisan serve` | Starts the API at `http://127.0.0.1:8000` Press Ctrl+C to stop it |
+
 
 **Seed accounts** (created by the seeders, for local development):
 
@@ -181,7 +191,7 @@ The names `start` and `end` are the ones FullCalendar sends.
 Returns the appointments of the calendar that overlap the proposed time **or are less than one hour away from it**. 
 An appointment exactly one hour apart does not collide. 
 If `end_date_time` is missing, 30 minutes are assumed. 
-`appointment_id`is accepted but not used yet (see limitations). 
+`appointment_id` is accepted but not used yet (see limitations). 
 This endpoint only warns: creating an overlapping appointment is always allowed.
 
 **Next appointment**
@@ -240,7 +250,7 @@ Every endpoint has a description and saved example responses.
 - Calendar sharing and invitations are not implemented: only the owner has access to a calendar.
 - Registration does not ask for a password confirmation or a password strength rule.
 - When editing an appointment and checking overlaps it returns the appointment itself (as a collision). `appointment_id` is not used yet to leave it out.
-- `is_highlighted` is stored but there is not filter for it yet. Filtering by highlight is planned for the front end.
+- `is_highlighted` is stored but there is no filter for it yet. Filtering by highlight is planned for the front end.
 
 ## Author
 
